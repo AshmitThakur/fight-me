@@ -14,6 +14,7 @@ import { SCHEMA_VERSION } from "../src/lib/map/store";
 import { today } from "../src/lib/day";
 import { getOnThisDay } from "../src/lib/on-this-day";
 import { fetchPosts } from "../src/lib/pipeline/fetch-posts";
+import { isExposed } from "../src/lib/exposed";
 import { SITE } from "../src/lib/site";
 import { SOURCE_NAMES } from "../src/lib/sources/types";
 
@@ -40,7 +41,7 @@ function checkComputer() {
     }
   }
   for (const name of Object.keys(process.env)) {
-    if (/^NEXT_PUBLIC_.*(KEY|SECRET|TOKEN|PASSWORD)/.test(name)) fail(`${name} would be visible to every visitor`, "Take NEXT_PUBLIC_ off the name.");
+    if (isExposed(name)) fail(`${name} would be visible to every visitor`, "Take NEXT_PUBLIC_ off the name.");
   }
   for (const name of ["GEMINI_API_KEY", "GROQ_API_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]) {
     if (/\s|^your|^</i.test(process.env[name] ?? "")) fail(`${name} has a space in it, or is still the example`, "Copy it again, with nothing before or after it.");

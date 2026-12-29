@@ -17,6 +17,10 @@ Never put a key in the code, in a chat or on GitHub. `.env.local` is ignored by 
 
 Without it, maps are gone when the server stops.
 
+**This is done.** The database was made on Vercel (project `fight-me`, Storage), on the free plan and in Washington, where Vercel runs the site. Vercel fills in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the real site by itself. The SQL files have been run. For your laptop, copy the same two values from Supabase, Project Settings, API Keys. It is the same database, so a map you make on your laptop is also on the site.
+
+To start over with a new one:
+
 1. Make a project at https://supabase.com.
 2. Open the SQL Editor. Paste all of `supabase/migrations/001_init.sql` and press Run. Then do the same with `002_functions.sql`. The order matters.
 3. In Project Settings, API Keys, copy the project URL and a **secret** key into `.env.local` as `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
@@ -34,7 +38,7 @@ Without it, maps are gone when the server stops.
 
 It is online already: https://fight-me-seven.vercel.app. Every push to `main` on GitHub runs all tests and puts the new version online by itself.
 
-1. On https://vercel.com, open the project `fight-me`, then Settings, then Environment Variables. Add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` **first**, and then the AI keys. In the other order nothing bad happens: without the database the site makes no maps.
+1. On https://vercel.com, open the project `fight-me`, then Settings, then Environment Variables. The database is already there. Add `GEMINI_API_KEY`, and `GROQ_API_KEY` as the backup.
 2. Keys only count from the next version on. So open Deployments, and choose Redeploy on the newest one.
 3. Open `/posts?topic=tipping` on the live site. Bluesky answered on the first day. If it ever says it isn't working, make an app password on Bluesky and add `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.
 4. On your laptop, run `npm run make-maps -- 10`. It fills the database, so the first visitors get maps at once.
