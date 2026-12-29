@@ -8,7 +8,8 @@ import { createClient } from "@supabase/supabase-js";
 import { createAsk, modelsFor } from "../src/lib/ai/ask";
 import { embedClaim } from "../src/lib/ai/embed";
 import { frame } from "../src/lib/map/frame";
-import { sortBatch } from "../src/lib/map/sort";
+import { PROMPT_ID, sortBatch } from "../src/lib/map/sort";
+import type { Reports } from "../src/lib/eval";
 import { SCHEMA_VERSION } from "../src/lib/map/store";
 import { today } from "../src/lib/day";
 import { getOnThisDay } from "../src/lib/on-this-day";
@@ -109,9 +110,12 @@ function checkLaunch() {
   title("Before you show it to people");
   if (SITE.contact.startsWith("student project")) todo("contact in src/lib/site.ts is still the example", "Put your GitHub link there. Wikipedia asks for it.");
   else ok("contact is set");
-  const report = JSON.parse(readFileSync("eval/report.json", "utf8")) as { accuracy: number; posts: number } | null;
-  if (report) ok(`The AI was right on ${Math.round(report.accuracy * 100)}% of ${report.posts} posts`);
-  else todo("Nobody has measured the AI yet", "npm run label, then npm run eval. It takes about an hour.");
+  const { practice, final } = JSON.parse(readFileSync("eval/report.json", "utf8")) as Reports;
+  if (!practice) return todo("Nobody has measured the AI yet", "npm run label, then npm run eval. It takes about an hour.");
+  ok(`Practice score: right on ${Math.round(practice.accuracy * 100)}% of ${practice.posts} posts`);
+  if (!final) todo("There is no final score yet", "When you are done with the prompts: npm run eval -- --final. Only once.");
+  else if (final.prompt !== PROMPT_ID) todo("The instructions changed after the final score", "So the score is about an older version. Say that, or put the old instructions back.");
+  else ok(`Final score: right on ${Math.round(final.accuracy * 100)}% of ${final.posts} posts it had never been tested on`);
 }
 
 async function main() {

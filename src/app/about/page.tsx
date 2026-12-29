@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Photo } from "@/components/Photo";
 import saved from "../../../eval/report.json";
-import { STANCES, type Report } from "@/lib/eval";
+import { STANCES, type Reports } from "@/lib/eval";
 import { SITE } from "@/lib/site";
 
-const report = saved as unknown as Report | null; // null until "npm run eval" has run
+const { practice, final } = saved as unknown as Reports; // both null until "npm run eval" has run
+const report = final ?? practice;
 const whole = (share: number) => `${Math.round(share * 100)}%`;
 const SAID = { for: "yeah", against: "nah", mixed: "meh", none: "no side" };
 
@@ -40,8 +41,9 @@ export default function AboutPage() {
         <section className="mt-16">
           <h2 className="display text-[clamp(2.1rem,4.2vw,3.4rem)]">How often is the AI right?</h2>
           <p className="mt-4 max-w-2xl text-lg">
-            We sorted {report.posts} posts by hand and gave the same posts to the AI. It agreed with us on <strong>{report.right} of them ({whole(report.accuracy)})</strong>. Always giving the most common answer would get {whole(report.baseline)}. It got {report.opposite} completely backwards.
+            We sorted {report.posts} posts by hand and gave the same posts to the AI.{final ? " We had kept these aside, and only tested on them once, at the end." : " We used these posts to improve its instructions, so this number is too kind. The final test is still to come."} It agreed with us on <strong>{report.right} of them ({whole(report.accuracy)})</strong>. Always giving the most common answer would get {whole(report.baseline)}. It got {report.opposite} completely backwards.
           </p>
+          {final && practice && <p className="mt-3 max-w-2xl text-lg">On the {practice.posts} posts we used to improve it, it was right on {whole(practice.accuracy)}, where the most common answer gets {whole(practice.baseline)}.</p>}
           <p className="mt-3 max-w-2xl text-lg">
             Then we turned the claims around, so &ldquo;ban phones&rdquo; became &ldquo;allow phones&rdquo;. The AI should turn around too, and it did for {report.mirror.turned} of {report.mirror.posts} posts.
           </p>

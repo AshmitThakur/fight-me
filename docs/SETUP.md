@@ -5,7 +5,7 @@ Do these in order. Every step works without the next one.
 ## 1. An AI key (5 minutes)
 
 1. Copy `.env.example` to a new file called `.env.local`.
-2. Get a key at https://aistudio.google.com/apikey and paste it after `GEMINI_API_KEY=`.
+2. Get a key at https://aistudio.google.com/apikey, in a **new** project, and paste it after `GEMINI_API_KEY=`.
 3. Run `npm run doctor`. It checks everything on this page and tells you how to fix what is wrong. TO DO is fine for now, FAIL is not.
 4. Run `npm run dev`, type a topic, and watch your first map.
 
@@ -25,15 +25,16 @@ Without it, maps are gone when the server stops.
 
 ## 3. Measure the AI (1 hour, worth it)
 
-1. Run `npm run label` and sort 100 posts. It saves after every key, so you can stop and go on later.
-2. Run `npm run eval`. The result appears on the About page.
-3. Read the posts where you and the AI disagree. That is what you will talk about in interviews.
+1. Run `npm run label` and sort all 100 posts. It saves after every key, so you can stop and go on later. 30 of them are quietly kept aside.
+2. Run `npm run eval`. It tests the other 70 and shows where you and the AI disagree. Improve the prompts and run it again, as often as you like.
+3. When you are done with the prompts, run `npm run eval -- --final`. That is the 30, and it works only once. If the AI is too busy to finish, that doesn't count.
+4. The About page shows both scores.
 
 ## 4. Put it online (10 minutes)
 
 It is online already: https://fight-me-seven.vercel.app. Every push to `main` on GitHub runs all tests and puts the new version online by itself.
 
-1. On https://vercel.com, open the project `fight-me`, then Settings, then Environment Variables. Add the same names and values as in `.env.local`.
+1. On https://vercel.com, open the project `fight-me`, then Settings, then Environment Variables. Add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` **first**, and then the AI keys. In the other order nothing bad happens: without the database the site makes no maps.
 2. Keys only count from the next version on. So open Deployments, and choose Redeploy on the newest one.
 3. Open `/posts?topic=tipping` on the live site. Bluesky answered on the first day. If it ever says it isn't working, make an app password on Bluesky and add `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.
 4. On your laptop, run `npm run make-maps -- 10`. It fills the database, so the first visitors get maps at once.

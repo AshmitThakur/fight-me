@@ -1,12 +1,13 @@
 import { AskError, type Ask, type Call } from "../ai/ask";
 import { findDebate } from "../debates";
 import type { SourceReport, fetchPosts } from "../pipeline/fetch-posts";
+import { LIMITS } from "../quota";
 import { SOURCE_NAMES } from "../sources/types";
 import { choose } from "./choose";
 import { frame, frameDebate, Refusal, toSlug, type Frame } from "./frame";
 import { knownTopics, type KnownTopics } from "./known-topics";
 import { sortPosts, type Tally } from "./sort";
-import type { Store } from "./store";
+import { DatabaseError, type Store } from "./store";
 import type { MapData } from "./types";
 import { toView, type MapView } from "./view";
 import { writeArguments } from "./write";
@@ -34,16 +35,13 @@ type Deps = {
   emit: (event: MapEvent) => void;
   signal?: AbortSignal;
   hasKey?: boolean; // false: there is no AI, so don't even search for posts
+  online?: boolean; // on the real site there are many servers, and only the database can count for all of them
   wait?: number;
 };
 
 const MOST_POSTS = 120;
 const FEWEST_POSTS = 12;
 const FEWEST_OPINIONS = 6;
-const A_DAY = 10; // new maps for one visitor
-const A_DAY_ALL = 80; // new maps for everybody, so one busy day can't use up the free plan
-const ASKS = 40; // topics one visitor can type. Each new one costs a small AI request
-const ASKS_ALL = 400;
 const LOOKS = 40;
 
 class Problem extends Error {}
@@ -62,10 +60,12 @@ export async function makeMap(request: Request, deps: Deps): Promise<void> {
     if (old) return emit({ type: "map", map: toView(old), saved: true });
 
     if (deps.hasKey === false) throw new AskError("no key", "There is no AI key yet");
+    // Without the database every server would count for itself, and the limits below would mean nothing. So: no new maps.
+    if (deps.online && !store.shared) throw new DatabaseError("not shared");
     if (debate) found = frameDebate(debate);
     else {
       const { topic } = request as { topic: string };
-      if (!topics.has(topic) && ((await store.count(`asks ${visitor}`)) > ASKS || (await store.count("asks everybody")) > ASKS_ALL)) throw new Problem("That's a lot of topics for one day. Come back tomorrow, or pick one of our debates.");
+      if (!topics.has(topic) && ((await store.count(`asks ${visitor}`)) > LIMITS.topics || (await store.count("asks everybody")) > LIMITS.topicsAll)) throw new Problem("That's a lot of topics for one day. Come back tomorrow, or pick one of our debates.");
       found = await topics.get(topic);
     }
     emit({ type: "claim", claim: found.claim, heavy: found.heavy });
@@ -87,8 +87,8 @@ export async function makeMap(request: Request, deps: Deps): Promise<void> {
     if (looks && (await store.justFailed(found.slug))) throw new Problem("Someone else started this map, but it didn't work out. Try again.");
 
     // Only maps that are really made count. Reading and waiting are free.
-    if ((await store.count(visitor)) > A_DAY) throw new Problem(`That's ${A_DAY} new maps today. Come back tomorrow, or read one that is already made.`);
-    if ((await store.count("everybody")) > A_DAY_ALL) throw new Problem("We've made all the new maps we can for today. The ones that are already made still work.");
+    if ((await store.count(visitor)) > LIMITS.maps) throw new Problem(`That's ${LIMITS.maps} new maps today. Come back tomorrow, or read one that is already made.`);
+    if ((await store.count("everybody")) > LIMITS.mapsAll) throw new Problem("We've made all the new maps we can for today. The ones that are already made still work.");
 
     const embedding = await deps.embed(found.claim);
     if (embedding) {
@@ -133,8 +133,9 @@ function explain(err: unknown): string {
   if (err instanceof Problem || err instanceof Refusal) return err.message;
   if (err instanceof AskError) {
     if (err.reason === "no key") return "The map maker isn't connected to an AI yet. You can still read the real posts.";
-    if (err.reason === "busy") return "The AI is too busy to answer right now. Try again in a minute.";
+    if (err.reason === "busy") return "The AI is too busy to answer, or we used up what we get for free today. Try again in a few minutes, or read the real posts.";
     return "The AI gave us an answer we don't trust, so we threw it away. Try again.";
   }
+  if (err instanceof DatabaseError) return "New maps are taking a nap, because our database is. You can still read the real posts.";
   return "Something broke on our side. Try again.";
 }

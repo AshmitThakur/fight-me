@@ -4,7 +4,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { findDebate } from "../src/lib/debates";
-import { GOAL, PER_DEBATE, readLabels, TESTS, type Label } from "../src/lib/eval";
+import { GOAL, isAside, PER_DEBATE, readLabels, TESTS, type Label } from "../src/lib/eval";
 import { choose } from "../src/lib/map/choose";
 import { fetchPosts } from "../src/lib/pipeline/fetch-posts";
 import { shuffle } from "../src/lib/shuffle";
@@ -55,7 +55,7 @@ async function main() {
         i = (back ?? i) - 1;
         continue;
       }
-      const label: Label = { slug, url, source, text, label: KEYS[answer] };
+      const label: Label = { slug, url, source, text, label: KEYS[answer], aside: isAside(mine()) };
       labels.push(label);
       appendFileSync(FILE, `${JSON.stringify(label)}\n`); // saved right away, so a crash costs nothing
       undo.push(i);
@@ -67,7 +67,7 @@ async function main() {
 }
 
 function finish(count: number) {
-  console.log(`\n${count} posts sorted. ${count >= 30 ? "Now run: npm run eval" : "Get to at least 30 before you test the AI."}\n`);
+  console.log(`\n${count} posts sorted. ${count >= GOAL ? "Now run: npm run eval. About a third are kept aside for the final score, and it won't show you those." : "Do all of them before you test the AI. You can stop and go on whenever you like."}\n`);
   process.exit(0);
 }
 

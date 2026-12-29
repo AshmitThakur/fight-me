@@ -6,6 +6,7 @@ import { frame } from "@/lib/map/frame";
 import { knownTopics } from "@/lib/map/known-topics";
 import { makeMap, type MapEvent } from "@/lib/map/make-map";
 import { getWorkingStore } from "@/lib/map/store";
+import { networkOf, quotaDay } from "@/lib/quota";
 import { fetchPosts } from "@/lib/pipeline/fetch-posts";
 
 export const maxDuration = 180; // seconds. A map usually takes much less.
@@ -17,9 +18,8 @@ const Body = z.union([z.object({ debate: z.string().max(100) }), z.object({ topi
 
 /** A visitor as a scrambled code that changes every day. We can count with it, but not find out who it was. */
 function visitorOf(request: Request): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const day = new Date().toISOString().slice(0, 10);
-  return createHmac("sha256", `${process.env.SUPABASE_SECRET_KEY ?? "local"} ${day}`).update(ip).digest("base64url");
+  const ip = networkOf(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local");
+  return createHmac("sha256", `${process.env.SUPABASE_SECRET_KEY ?? "local"} ${quotaDay()}`).update(ip).digest("base64url");
 }
 
 /** Makes a map and sends each step as one line of JSON, so the page can show it live. */
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       const emit = (event: MapEvent) => {
         if (!stop.signal.aborted) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       };
-      await makeMap(body.data, { ask: createAsk({ onCall: (call) => calls.push(call), signal: stop.signal }), calls, store: await getWorkingStore(), fetchPosts, embed: embedClaim, visitor: visitorOf(request), topics, emit, signal: stop.signal, hasKey: modelsFor(process.env, false).length > 0 });
+      await makeMap(body.data, { ask: createAsk({ onCall: (call) => calls.push(call), signal: stop.signal }), calls, store: await getWorkingStore(), fetchPosts, embed: embedClaim, visitor: visitorOf(request), topics, emit, signal: stop.signal, hasKey: modelsFor(process.env, false).length > 0, online: Boolean(process.env.VERCEL) });
       if (!stop.signal.aborted) controller.close();
     },
     cancel: () => stop.abort(), // the visitor left, so stop asking the AI

@@ -2,7 +2,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 /** Every test also fails if the browser reports an error, or if something sticks out of the screen. */
 export const test = base.extend<{ watch: void }>({
-  // Every test is a different visitor. Otherwise they would run into the limit of ten new maps a day.
+  // Every test is a different visitor. Otherwise they would run into the limit of a few new maps a day.
   extraHTTPHeaders: async ({}, give, { testId }) => {
     await give({ "x-forwarded-for": testId });
   },

@@ -19,8 +19,16 @@ export const TESTS = [
 export const PER_DEBATE = 20; // the same number the AI gets at once when it makes a map
 export const GOAL = TESTS.length * PER_DEBATE;
 
+/**
+ * 6 of every 20 posts are kept aside, 30 in all. We change the prompts by looking at the other 70, so a score on
+ * those 70 is too kind: it is like practising with the exam. The 30 are used once, at the very end.
+ * The places are fixed before you sort anything and spread over the 20, because people get tired and less careful.
+ */
+const ASIDE = new Set([2, 5, 8, 12, 15, 18]);
+export const isAside = (place: number) => ASIDE.has(place % PER_DEBATE);
+
 /** One line in eval/labels.jsonl. */
-export const LabelSchema = z.object({ slug: z.string(), url: z.string(), source: z.enum(["hn", "bluesky", "lemmy"]), text: z.string(), label: z.enum(STANCES) });
+export const LabelSchema = z.object({ slug: z.string(), url: z.string(), source: z.enum(["hn", "bluesky", "lemmy"]), text: z.string(), label: z.enum(STANCES), aside: z.boolean() });
 export type Label = z.infer<typeof LabelSchema>;
 export const readLabels = (file: string): Label[] => file.split("\n").filter((line) => line.trim()).map((line) => LabelSchema.parse(JSON.parse(line)));
 
@@ -64,4 +72,6 @@ export function mirror(first: Stance[], second: Stance[]) {
   return { posts: sided.length, turned: sided.filter(([a, b]) => (a === "for" ? b === "against" : b === "for")).length, same: sided.filter(([a, b]) => a === b).length };
 }
 
-export type Report = ReturnType<typeof score> & { madeAt: string; models: string[]; lost: number; quotes: { asked: number; real: number }; mirror: ReturnType<typeof mirror> };
+/** What eval/report.json holds. `prompt` is a short code for the instructions the AI got, so we can see if they changed afterwards. */
+export type Reports = { practice: Report | null; final: Report | null };
+export type Report = ReturnType<typeof score> & { prompt: string; madeAt: string; models: string[]; lost: number; quotes: { asked: number; real: number }; mirror: ReturnType<typeof mirror> };

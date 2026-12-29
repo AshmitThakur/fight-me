@@ -104,12 +104,13 @@ $$;
 drop function public.nearest_topic;
 
 -- Counts one more request today and gives back the total. Old days are removed.
+-- "Today" is the day in California, because that is when Google's free plan starts again (see src/lib/quota.ts).
 create function public.count_visit(p_visitor text) returns int
 language plpgsql set search_path = public as $$
-declare v_count int;
+declare v_count int; v_day date := (now() at time zone 'America/Los_Angeles')::date;
 begin
-  delete from usage where day < current_date;
-  insert into usage (visitor) values (p_visitor)
+  delete from usage where day < v_day;
+  insert into usage (day, visitor) values (v_day, p_visitor)
   on conflict (day, visitor) do update set count = usage.count + 1 returning count into v_count;
   return v_count;
 end $$;

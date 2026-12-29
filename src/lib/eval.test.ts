@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findDebate } from "./debates";
-import { mirror, readLabels, score, TESTS, type Pair } from "./eval";
+import { GOAL, isAside, mirror, PER_DEBATE, readLabels, score, TESTS, type Pair } from "./eval";
 import type { Stance } from "./map/types";
 
 const pairs = (text: string): Pair[] => {
@@ -43,7 +43,14 @@ describe("the mirror test", () => {
 });
 
 it("reads the labels file and refuses a broken one", () => {
-  const line = JSON.stringify({ slug: "a", url: "u", source: "hn", text: "two\nlines", label: "for" });
+  const line = JSON.stringify({ slug: "a", url: "u", source: "hn", text: "two\nlines", label: "for", aside: false });
   expect(readLabels(`${line}\n\n${line}\n`)).toHaveLength(2);
   expect(() => readLabels(line.replace("for", "maybe"))).toThrow();
+});
+
+it("keeps 30 of the 100 posts aside, 6 from every debate, spread out", () => {
+  const places = Array.from({ length: PER_DEBATE }, (_, i) => i).filter(isAside);
+  expect(places.length * TESTS.length).toBe(30);
+  expect(GOAL).toBe(100);
+  expect(places.filter((p) => p < PER_DEBATE / 2)).toHaveLength(3); // as many early ones as late ones
 });

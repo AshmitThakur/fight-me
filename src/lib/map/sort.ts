@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { AskError, type Ask } from "../ai/ask";
 import type { Post } from "../sources/types";
@@ -39,6 +40,9 @@ Return every post exactly once, with its number n.`;
 const Answer = z.object({
   posts: z.array(z.object({ n: z.number().int(), stance: z.enum(["for", "against", "mixed", "none"]), quote: z.string(), trick: z.enum(TRICKS), trickWhy: z.string() })),
 });
+
+/** A short code for the instructions. It changes when they do, so an old score can't pass for a new one. */
+export const PROMPT_ID = createHash("sha256").update(`${BATCH} ${SYSTEM}`).digest("hex").slice(0, 8);
 
 export type Tally = { for: number; against: number; mixed: number; none: number; done: number; total: number };
 

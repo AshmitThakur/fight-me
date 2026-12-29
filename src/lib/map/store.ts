@@ -1,11 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Call } from "../ai/ask";
+import { quotaDay } from "../quota";
 import type { Frame } from "./frame";
 import type { MapData } from "./types";
 
 /** Where maps are kept. Two versions with the same functions: the database, and this computer's memory. */
 export type Store = {
+  /** Do all servers see the same maps and the same counts? */
+  shared: boolean;
   /** With `fresh`, only a map that is less than a week old. */
   load(slug: string, fresh?: boolean): Promise<MapData | null>;
   /** Claims the job. Null means somebody else is making this map right now. */
@@ -32,6 +35,7 @@ export function memoryStore(now = () => Date.now()): Store {
   const failed = new Map<string, number>(); // slug -> when
   let lastId = 0;
   return {
+    shared: false,
     async load(slug, fresh) {
       const map = maps.get(slug);
       return map && (!fresh || now() - Date.parse(map.madeAt) < WEEK) ? map : null;
@@ -58,7 +62,7 @@ export function memoryStore(now = () => Date.now()): Store {
       return null;
     },
     async count(visitor) {
-      const key = `${new Date(now()).toISOString().slice(0, 10)} ${visitor}`;
+      const key = `${quotaDay(now())} ${visitor}`;
       visits.set(key, (visits.get(key) ?? 0) + 1);
       return visits.get(key)!;
     },
@@ -92,15 +96,19 @@ const MapSchema: z.ZodType<MapData> = z.object({
 /** The same number as schema_version() in 002_functions.sql. */
 export const SCHEMA_VERSION = 2;
 
+/** The database didn't answer, or it refused. */
+export class DatabaseError extends Error {}
+
 type Rpc = (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 export function databaseStore(rpc: Rpc): Store {
   async function call<T>(name: string, args: Record<string, unknown>, schema: z.ZodType<T>): Promise<T> {
     const { data, error } = await rpc(name, args);
-    if (error) throw new Error(`database, ${name}: ${error.message}`);
+    if (error) throw new DatabaseError(`database, ${name}: ${error.message}`);
     return schema.parse(data);
   }
   return {
+    shared: true,
     load: (slug, fresh = false) => call("load_map", { p_slug: slug, p_fresh: fresh }, MapSchema.nullable()),
     begin: ({ slug, claim, search, heavy }) => call("begin_map", { p_slug: slug, p_claim: claim, p_search: search, p_heavy: heavy }, z.string().nullable()),
     finish: (id, data, calls) => call("finish_map", { p_map: id, p_data: data, p_calls: calls }, z.boolean()),
@@ -124,7 +132,7 @@ export function getStore(): Store {
 
 const PATIENCE_MS = 4_000;
 
-/** The database if it answers, or else the memory. Free databases get paused when nobody uses them, and visitors shouldn't notice. */
+/** The database if it answers, or else the memory. Free databases get paused when nobody uses them, and the rest of the site shouldn't notice. On the real site makeMap makes no new maps then. */
 export async function getWorkingStore(store = getStore(), patience = PATIENCE_MS): Promise<Store> {
   if (kept.workedAt && Date.now() - kept.workedAt < MINUTE) return store;
   let timer: ReturnType<typeof setTimeout> | undefined;

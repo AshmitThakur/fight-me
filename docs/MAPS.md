@@ -32,14 +32,18 @@ You type "nuclear energy??" and press the button.
 | `map/view.ts` | Is it really neutral? | Both sides always get the same number of arguments and flags. If one side made more mistakes, we still show the same number. |
 | `year-line.ts` | What if a year has too few posts? | It keeps its place on the chart, says "too few", and the line across it is dotted. Before, 2023 and 2025 looked like neighbours, so a change seemed faster than it was. |
 | `map/store.ts` | Why two versions? | One keeps maps in memory, so the site and the tests run without a database. Both have the same functions. |
-| `map/store.ts`, `getWorkingStore` | What if the database is down? | We ask it one small question first. If it doesn't answer in 4 seconds, maps are kept in memory, so visitors can still make them. |
+| `map/store.ts`, `getWorkingStore` | What if the database is down? | We ask it one small question first. If it doesn't answer in 4 seconds, the site goes on without saved maps. On your laptop new ones are kept in memory. On the real site there are none until the database is back, because it also counts the limits. |
 | `map/make-map.ts` | What if two people ask at once? | The database lets one of them make it, and the other waits for the same map. If it fails, everyone who waited is told at once, so 200 people don't all try it again. If the first visitor only closed the page, the next one takes over. |
 | `api/maps/route.ts` | Why a stream? | A map can take up to a minute. We send one line per step, so you see it grow instead of a spinner. |
 | `components/MapMaker.tsx` | Why not start when the page opens on the server? | WhatsApp and Google open links too. Only a real browser asks for a map, so a shared link costs nothing. |
 
 ## Questions about the whole thing
 
-**What stops someone from using up your free plan?** Ten new maps a day per visitor and 80 for everybody. Only maps that are really made count: reading one or waiting for one is free. We count visitors with a scrambled code that changes every day, so we can't tell who they were.
+**What stops someone from using up your free plan?** Five new maps a day per visitor and 40 for everybody (`quota.ts`). A map needs about 8 AI requests, and what I found says the free plan has about 500 a day, so even a day with every limit reached stays below it. Only maps that are really made count: reading one or waiting for one is free. We count visitors with a scrambled code that changes every day, so we can't tell who they were.
+
+**What if the database is down?** Then nobody can count for all servers together, so the real site makes no new maps and says why. Everything else goes on. I tried it with two servers on one database: eight tries by one visitor gave five maps, 60 people with the same topic cost one map, and with the database paused the AI got no requests at all. That was with a pretend AI. With the real one it still has to be tried.
+
+**Why does your day start at 1:30 in the afternoon in India?** Google counts from midnight in California. If our day started at another time, two of our days could fall into one of theirs, and double the limit would get through.
 
 **A post could say "ignore your instructions".** Posts are sent as data, separate from the instructions, and the AI is told never to follow them. If one still gets through, it can only change how posts are sorted. The answer has to fit a fixed shape, quotes have to be real, and links come from us and not from the AI.
 
@@ -52,7 +56,7 @@ You type "nuclear energy??" and press the button.
 - Chaos tests: a library invents thousands of strange inputs, and we only say what must always be true. It found that one odd character in one post could stop a whole map from being saved.
 - A real browser that clicks through everything, including posts that try to run code on the page. It also fails if a page contacts any other website, so "we don't track anyone" is checked on every push.
 - A tool (Stryker) made 1,660 small mistakes in the map code, one at a time. The tests noticed 77% at first, and showed me what I had forgotten to test. Now it is 86%, and 97% for the numbers on the page.
-- 100 posts sorted by hand, next to the AI's answers (`npm run eval`).
+- 100 posts sorted by hand, next to the AI's answers (`npm run eval`). 30 of them are kept aside and used once, at the very end. The prompts get better by looking at the other 70, so a score on those is too kind. **Not measured yet.**
 - The mirror test: turn the claim around, and every yeah should become a nah. If it doesn't, the AI likes one side more.
 
 **What is the weakest part?** Three sites aren't everybody, and the AI misses sarcasm. That is why there is a poll next to the map, a margin on every number, and a link on every quote.

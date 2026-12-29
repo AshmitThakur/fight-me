@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AskError } from "../ai/ask";
+import { LIMITS } from "../quota";
 import type { SourceReport } from "../pipeline/fetch-posts";
 import { fakeAsk, manyPosts } from "./fake";
 import { frame } from "./frame";
@@ -10,7 +11,7 @@ import { databaseStore, memoryStore, type Store } from "./store";
 const report = (source: SourceReport["source"], problem: string | null = null): SourceReport => ({ source, found: problem ? 0 : 20, ms: 1, problem });
 const DROPPED = { short: 0, offTopic: 0, copies: 0, samePerson: 0, adult: 0 };
 
-async function run(request: Request, { store = memoryStore(), ask = fakeAsk(), posts = 60, reports = [report("hn"), report("bluesky"), report("lemmy")], ...rest }: { store?: Store; ask?: ReturnType<typeof fakeAsk>; posts?: number; reports?: SourceReport[]; visitor?: string; signal?: AbortSignal; hasKey?: boolean; topics?: KnownTopics; embed?: () => Promise<number[] | null> } = {}) {
+async function run(request: Request, { store = memoryStore(), ask = fakeAsk(), posts = 60, reports = [report("hn"), report("bluesky"), report("lemmy")], ...rest }: { store?: Store; ask?: ReturnType<typeof fakeAsk>; posts?: number; reports?: SourceReport[]; visitor?: string; signal?: AbortSignal; hasKey?: boolean; online?: boolean; topics?: KnownTopics; embed?: () => Promise<number[] | null> } = {}) {
   const events: MapEvent[] = [];
   const fetchPosts = vi.fn(async () => ({ posts: manyPosts(posts), reports, dropped: DROPPED }));
   await makeMap(request, { ask, calls: [], store, fetchPosts, embed: async () => null, visitor: "me", emit: (e) => events.push(e), wait: 1, ...rest });
@@ -64,11 +65,27 @@ describe("making a map", () => {
     expect(await store.load("schools-should-ban-phones")).not.toBeNull();
     expect((await run({ topic: "schools should ban phones" }, { store })).fetchPosts).toHaveBeenCalled();
   });
+  it("makes no new maps online while the database is away, and doesn't ask the AI anything", async () => {
+    const ask = fakeAsk();
+    const { last, fetchPosts } = await run({ topic: "phones" }, { ask, online: true });
+    expect(problem(last)).toMatch("taking a nap");
+    expect(ask.jobs).toHaveLength(0);
+    expect(fetchPosts).not.toHaveBeenCalled();
+    expect((await run({ topic: "phones" }, { online: true, store: { ...memoryStore(), shared: true } })).last.type).toBe("map");
+  });
+  it("says so when the database falls asleep half way, and asks the AI for no map", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ask = fakeAsk();
+    const store = { ...databaseStore(async () => ({ data: null, error: { message: "Project paused" } })) };
+    expect(problem((await run({ topic: "phones" }, { ask, store, online: true })).last)).toMatch("taking a nap");
+    expect(ask.jobs).toHaveLength(0);
+    log.mockRestore();
+  });
   it("has a daily limit for everybody together", async () => {
     const store = memoryStore();
-    for (let i = 0; i < 80; i++) await store.count("everybody");
+    for (let i = 0; i < LIMITS.mapsAll; i++) await store.count("everybody");
     expect(problem((await run({ topic: "phones" }, { store })).last)).toMatch("already made still work");
-    for (let i = 0; i < 400; i++) await store.count("asks everybody");
+    for (let i = 0; i < LIMITS.topicsAll; i++) await store.count("asks everybody");
     expect(problem((await run({ topic: "another" }, { store })).last)).toMatch("a lot of topics");
   });
   it("tells the server's log about bugs, but not about ordinary refusals", async () => {
@@ -125,13 +142,13 @@ describe("when something goes wrong", () => {
   });
   /** An AI that gives every topic its own claim. */
   const everyTopic = () => fakeAsk({ frame: (_: never, { topic }: { topic?: string }) => ({ verdict: "ok", claim: `We should allow ${topic}`, search: "x", serious: false }) });
-  it("stops a visitor after ten new maps, but reading stays free", async () => {
+  it("stops a visitor after a few new maps, but reading stays free", async () => {
     const store = memoryStore();
     const ask = everyTopic();
-    for (let i = 0; i < 10; i++) expect((await run({ topic: `idea ${i}` }, { store, ask })).last.type).toBe("map");
-    const eleventh = await run({ topic: "idea 10" }, { store, ask });
-    expect(problem(eleventh.last)).toMatch("10 new maps today");
-    expect(eleventh.fetchPosts).not.toHaveBeenCalled();
+    for (let i = 0; i < LIMITS.maps; i++) expect((await run({ topic: `idea ${i}` }, { store, ask })).last.type).toBe("map");
+    const oneMore = await run({ topic: "idea 10" }, { store, ask });
+    expect(problem(oneMore.last)).toMatch(`${LIMITS.maps} new maps today`);
+    expect(oneMore.fetchPosts).not.toHaveBeenCalled();
     expect((await run({ topic: "idea 3" }, { store, ask })).last.type).toBe("map");
     expect((await run({ topic: "idea 10" }, { store, ask, visitor: "somebody else" })).last.type).toBe("map");
   });
