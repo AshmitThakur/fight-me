@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Room for two things side by side: a laptop, or a phone held sideways. */
+@custom-variant wide (@media (width >= 64rem) or ((width >= 40rem) and (height <= 31rem)));
+
+/*
+ * The look: the letters are the chart. Every debate is three words, YEAH, MEH and NAH, stretched or
+ * squashed to their share. Those words get all the colour, and everything around them stays quiet.
+ *
+ * Pink and yellow are the two sides, the same in light and dark. They are easy to tell apart for colour-blind
+ * readers, always have black words on them, and are not the red, blue, green or orange that big parties use.
+ */
+:root {
+  --bg: #f7f6f9;
+  --raised: #ffffff;
+  --text: #17141c;
+  --muted: #625b6c;
+  --line: #dcd8e2;
+  --meh: #c9c3d2;
+  --link: #a8135a;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #17141c;
+  --raised: #231f2b;
+  --text: #f4f1f7;
+  --muted: #aba4b6;
+  --line: #37313f;
+  --meh: #8f879c;
+  --link: #ff8dbb;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-ink: #17141c;
+  --color-yeah: #ff6ba6;
+  --color-nah: #f7c61c;
+  --color-meh: var(--meh);
+  --font-display: var(--font-anybody), Arial, sans-serif;
+  --font-sans: var(--font-schibsted), Arial, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* On a phone the tab bar covers the bottom, so anything that is scrolled into view should stop above it. */
+@media (max-width: 639px) {
+  html {
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+/* Headings that we move the focus to ourselves. Nobody can press them, so a box around them would only confuse. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+::selection {
+  background: #ff6ba6;
+  color: #17141c;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Controls are round, so they never look like the flat blocks of colour that carry the data. */
+@utility pill {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 99px;
+  border: 1px solid var(--muted);
+  padding: 0.4rem 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+  }
+}
+
+@utility pill-solid {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  @media (hover: hover) {
+    &:hover {
+      background: transparent;
+      color: var(--text);
+    }
+  }
+}
+
+@utility link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* A new chat message pops in from its own corner. */
+@utility chat-in {
+  animation: chat-in 0.22s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+}
+
+/* Points and badges. */
+@utility toast {
+  animation: toast 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.9);
+  }
+}
+@utility confetti {
+  animation: confetti 2s cubic-bezier(0.2, 0.4, 0.7, 1) both;
+}
+@keyframes confetti {
+  from {
+    transform: translateY(-3rem);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100vh) rotate(var(--turn));
+  }
+}
+
+/* The words stretch when you pick a side. */
+@utility stretchy {
+  transition: width 0.7s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+/* ---------- things that move by themselves ---------- */
+
+/* The crowd drifts slowly behind the big letters. */
+@utility drift {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: scale(1.35) translate(-9%, 5%);
+  }
+  to {
+    transform: scale(1.35) translate(9%, -5%);
+  }
+}
+/* A glint over the emblem of a league. */
+@utility shine {
+  animation: shine 4.5s ease-in-out infinite;
+}
+@keyframes shine {
+  0%,
+  55% {
+    translate: 0 0;
+  }
+  85%,
+  100% {
+    translate: 210px 0;
+  }
+}
+/* The bar under the story that is showing. When it is full, the next story comes. */
+@utility fill-up {
+  transform-origin: left;
+  animation: fill-up 9s linear both;
+}
+@keyframes fill-up {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility typing {
+  animation: typing 0.9s ease-in-out infinite alternate;
+}
+@keyframes typing {
+  from {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+}
+
+/* ---------- things that move because of you ---------- */
+
+@utility page-in {
+  animation: page-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+@utility burst {
+  animation: burst 0.75s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+@keyframes burst {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+}
+@utility shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-9px) rotate(-1deg);
+  }
+  40%,
+  80% {
+    transform: translateX(9px) rotate(1deg);
+  }
+}
+/* How long a comment still has before it is posted. */
+@utility drain {
+  transform-origin: left;
+  animation: drain linear both;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+/* The animal takes a hit, hits back, or has had enough. */
+@utility ouch {
+  animation: ouch 0.55s;
+}
+@keyframes ouch {
+  15% {
+    transform: translateX(3%) rotate(2deg) scale(1.04);
+    filter: brightness(1.9) saturate(0);
+  }
+  40% {
+    transform: translateX(-2.5%) rotate(-2deg) scale(1.04);
+  }
+  70% {
+    transform: translateX(1.5%) rotate(1deg);
+  }
+}
+@utility lunge {
+  animation: lunge 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes lunge {
+  45% {
+    transform: scale(1.22) translateY(3%);
+  }
+}
+@utility keel-over {
+  animation: keel-over 0.9s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+@keyframes keel-over {
+  20% {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(38deg) translateY(75%);
+    opacity: 0;
+  }
+}
+@utility stamp {
+  animation: stamp 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+@utility promotion {
+  animation: promotion 4.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes promotion {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  14%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3rem) scale(0.9);
+  }
+}
+
+/* Photos slide a little inside their frame while you scroll. Browsers that don't know this yet leave them still. */
+@supports (animation-timeline: view()) {
+  .slide {
+    animation: slide linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes slide {
+  from {
+    object-position: 50% 0%;
+  }
+  to {
+    object-position: 50% 100%;
+  }
+}
+
+@utility no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The switch in the header stops what moves by itself. What you set in motion yourself still answers. */
+[data-still] :is(.drift, .shine, .typing) {
+  animation: none;
+}
+/* Very large text on a small phone. Better a broken word than a page you have to push sideways. */
+@media (width < 17rem) {
+  body,
+  .display {
+    overflow-wrap: anywhere;
+  }
+  .pill,
+  main .shrink-0 {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* A running clock isn't decoration: without it you couldn't see how long you still have. */
+  :not(.drain),
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti,
+  .burst {
+    display: none;
+  }
+}
