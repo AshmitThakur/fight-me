@@ -8,7 +8,7 @@ import { makeMap, type MapEvent, type Request } from "./make-map";
 import { databaseStore, memoryStore, type Store } from "./store";
 
 const report = (source: SourceReport["source"], problem: string | null = null): SourceReport => ({ source, found: problem ? 0 : 20, ms: 1, problem });
-const DROPPED = { short: 0, offTopic: 0, copies: 0, samePerson: 0 };
+const DROPPED = { short: 0, offTopic: 0, copies: 0, samePerson: 0, adult: 0 };
 
 async function run(request: Request, { store = memoryStore(), ask = fakeAsk(), posts = 60, reports = [report("hn"), report("bluesky"), report("lemmy")], ...rest }: { store?: Store; ask?: ReturnType<typeof fakeAsk>; posts?: number; reports?: SourceReport[]; visitor?: string; signal?: AbortSignal; hasKey?: boolean; topics?: KnownTopics; embed?: () => Promise<number[] | null> } = {}) {
   const events: MapEvent[] = [];

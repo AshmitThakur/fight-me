@@ -16,7 +16,7 @@ Follow one topic through these files in order: `posts/page.tsx` → `fetch-posts
 | `src/lib/text.ts` | Turns HTML into plain text | Why drop lines starting with `>`? | That is how people on Hacker News quote someone. Keeping them would give the writer the other person's opinion. |
 | `src/lib/pipeline/relevance.ts` | Checks that a post is about the topic | Doesn't search do that? | No. "Nuclear power" also finds "nobody should own nuclear weapons, that is too much power". The words have to appear close together. |
 | `src/lib/pipeline/copies.ts` | Measures how alike two posts are | Why not just compare the text? | People change a word when they copy a post. We compare every run of three words, and 60% shared counts as a copy. It is called Jaccard similarity. |
-| `src/lib/pipeline/clean.ts` | Drops short, off-topic and copied posts, and a third one by the same person | Isn't using names profiling? | They are only used for counting, in memory, in this one function. What it returns has no author. |
+| `src/lib/pipeline/clean.ts`, `adult.ts` | Drops short, off-topic, sexual and copied posts, and a third one by the same person | Isn't using names profiling? | They are only used for counting, in memory, in this one function. What it returns has no author. |
 | `src/lib/pipeline/fetch-posts.ts` | Asks all three sites at once | What if one is down? | The others still count, and the page says which one is missing. |
 | `src/app/posts/page.tsx` | Shows the result | Why show unsorted posts? | So anybody can check what the AI had to work with. |
 
@@ -158,6 +158,9 @@ The first thing on the home page, and the main game at `/fight`. You defend some
 - **A broken save crashed the home page.** Scores live in the browser, where anybody can change them. A score of -3 asked for opponent number -3. Now `load()` checks every number, and a test loads nonsense.
 - **Very large text pushed the page sideways.** Some people set their browser to twice the normal size, and then the menu and long headings stuck out. The test changes the size in the browser itself, because making letters bigger with CSS doesn't move the breakpoints and so tests something else.
 - **A phone held sideways showed only a duck.** The photo took the whole screen. The `wide` rule in `globals.css` now puts things side by side whenever there is room, not only on laptops.
+
+- **The first day online found what tests couldn't.** The tests use a pretend internet. On the real one, a story about Yemen got a photo of Gaza, two stories got the same joke, and a sexual post turned up under "tipping". Now serious news only gets a photo of a place in the story (`news.ts`), a joke is used once per page (`news-lines.ts`), and `adult.ts` leaves such posts out unless the topic is about them.
+- **The list of debates gave every answer away.** The game says "pick a side, then find out", but the list already showed the numbers, and so did the link preview. Now `DebateBar.tsx` hides them until you pick. It needed no new data: the device already remembered which debates you picked in, and still never which side.
 
 ## The news desk
 

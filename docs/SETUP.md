@@ -31,9 +31,11 @@ Without it, maps are gone when the server stops.
 
 ## 4. Put it online (10 minutes)
 
-1. Push the project to GitHub. All tests run by themselves on every push, and you see a green tick or a red cross.
-2. On https://vercel.com, import it and add the same names and values as in `.env.local`.
-3. Open `/posts?topic=tipping` on the live site. If Bluesky says it isn't working, make an app password on Bluesky and add `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.
+It is online already: https://fight-me-seven.vercel.app. Every push to `main` on GitHub runs all tests and puts the new version online by itself.
+
+1. On https://vercel.com, open the project `fight-me`, then Settings, then Environment Variables. Add the same names and values as in `.env.local`.
+2. Keys only count from the next version on. So open Deployments, and choose Redeploy on the newest one.
+3. Open `/posts?topic=tipping` on the live site. Bluesky answered on the first day. If it ever says it isn't working, make an app password on Bluesky and add `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.
 4. On your laptop, run `npm run make-maps -- 10`. It fills the database, so the first visitors get maps at once.
 
 **Before an interview, open the Supabase dashboard.** Free projects are paused after about a week with little activity, and you have to press Resume yourself. The site keeps working without the database, but the saved maps are gone until then. The free plan allows two active projects, and PrepPilot may already use one.

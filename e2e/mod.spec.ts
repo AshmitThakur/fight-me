@@ -33,6 +33,7 @@ test("the pause button stops the clock", async ({ page }) => {
 });
 
 test("three mistakes and you're fired, with the reasons", async ({ page }) => {
+  test.setTimeout(70_000); // the game itself can take most of a minute
   await page.goto("/mod");
   await page.getByRole("button", { name: "Open the comments" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "You're fired" })).toBeVisible({ timeout: 40_000 }); // nobody touches anything

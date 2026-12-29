@@ -2,7 +2,9 @@
 
 Type any topic and see how people actually argue about it: both sides, the middle, and the bad arguments, with a link to every post.
 
-**We roast arguments, never sides.**
+**Play it here: [fight-me-seven.vercel.app](https://fight-me-seven.vercel.app)**
+
+We roast arguments, never sides.
 
 **Posts next to polls.** Three websites aren't the world, so where a proper poll exists, Fight Me shows it beside the argument.
 
@@ -13,7 +15,7 @@ Type any topic and see how people actually argue about it: both sides, the middl
 - **Out-argue a duck.** Eight animals argue like people you know, each with real tricks from real arguments. See through them, and push them off the screen. The last one beat an army.
 - **Map any argument.** An AI sorts up to 120 public posts, and code checks its work. While you wait you can guess how it will turn out.
 - **See both sides fairly.** The same number of arguments and the same number of flagged mistakes for each side, and what both agree on.
-- **Compare with a real poll**, where there is one. 48 debates have one.
+- **Pick a side, then see the real poll.** 48 debates have one. The numbers stay hidden until you pick.
 - **Be a mod for a minute.** Comments pour in, faster and faster. Delete the bad arguments, leave the fair ones, and don't get fired.
 - **Dare a friend.** Win a fight and send the link. They get the same animal and your score.
 - **Learn something useless.** Twenty fun facts, every one with a source.

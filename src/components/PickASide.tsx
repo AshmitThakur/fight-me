@@ -97,7 +97,7 @@ export function PickASide({ debates, heading: Heading = "h1" }: { debates: Debat
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {picked && <Link href={mapHref(debate.slug)} prefetch={false} className="pill pill-solid">See the best points</Link>}
-          {picked && <ShareButton text={`${debate.claim}? ${debate.yeah}% say yeah, ${debate.nah}% say nah. Fight me.`} path={`/debate/${debate.slug}`} />}
+          {picked && <ShareButton text={`${debate.claim}. Yeah or nah? Fight me.`} path={`/debate/${debate.slug}`} />}
           {debates.length > 1 && <button type="button" className="pill text-lg" onClick={next}>Next fight</button>}
         </div>
       </div>

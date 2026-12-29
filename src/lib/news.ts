@@ -88,7 +88,7 @@ const ImagesSchema = z.object({
   query: z.object({
     normalized: z.array(z.object({ from: z.string(), to: z.string() })).default([]),
     redirects: z.array(z.object({ from: z.string(), to: z.string() })).default([]),
-    pages: z.array(z.object({ title: z.string(), pageimage: z.string().optional(), categories: z.array(z.unknown()).optional() })),
+    pages: z.array(z.object({ title: z.string(), pageimage: z.string().optional(), categories: z.array(z.unknown()).optional(), coordinates: z.array(z.unknown()).optional() })),
   }),
 });
 const CommonsSchema = z.object({
@@ -102,24 +102,28 @@ const CommonsSchema = z.object({
   }),
 });
 
-const nameOf = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 60);
+const nameOf = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/^File:.*?(?:derivative work:|:)\s*/i, "").trim().slice(0, 60);
+
+/** Photos of one event must not end up above another. The file name is the only hint, so in doubt there is no photo. */
+const ANOTHER_EVENT = /war|fire|attack|strike|bomb|explo|blast|missile|rocket|drone|soldier|army|troop|milit|brigade|alpha|protest|riot|ruin|destr|damage|crash|wreck|victim|funeral|massacre|battle|smoke/i;
 
 /**
  * A free photo for each story, from the articles it links to. Never of somebody who is alive: the photo could end up
- * above a joke, or make somebody look guilty. Drawings, flags and maps are left out too.
+ * above a joke, or make somebody look guilty. Drawings, flags and maps are left out too. A serious story only gets a
+ * photo of a place in it: on its first day online, a story about Yemen got a picture of Gaza.
  */
 async function findPhotos(news: Found[]): Promise<Map<Found, NewsPhoto>> {
   const wanted = news.map((n) => n.articles.slice(0, 6));
   const titles = [...new Set(wanted.flat())].slice(0, 50);
   if (!titles.length) return new Map();
-  const { query } = await getJson(wikipedia({ action: "query", prop: "pageimages|categories", piprop: "name", pilicense: "free", pilimit: "50", clcategories: "Category:Living people", cllimit: "50", redirects: "1", titles: titles.join("|") }), ImagesSchema, HALF_HOUR);
-  const files = new Map(query.pages.flatMap((p) => (p.pageimage && !p.categories && /\.jpe?g$/i.test(p.pageimage) ? [[p.title, p.pageimage] as const] : [])));
+  const { query } = await getJson(wikipedia({ action: "query", prop: "pageimages|categories|coordinates", piprop: "name", pilicense: "free", pilimit: "50", colimit: "50", clcategories: "Category:Living people", cllimit: "50", redirects: "1", titles: titles.join("|") }), ImagesSchema, HALF_HOUR);
+  const files = new Map(query.pages.flatMap((p) => (p.pageimage && !p.categories && /\.jpe?g$/i.test(p.pageimage) && !ANOTHER_EVENT.test(p.pageimage) ? [[p.title, { name: p.pageimage, place: p.coordinates !== undefined }] as const] : [])));
   const follow = (title: string) => [query.normalized, query.redirects].reduce((t, moves) => moves.find((m) => m.from === t)?.to ?? t, title[0].toUpperCase() + title.slice(1));
 
   const used = new Set<string>();
   const choice = new Map<Found, string>();
   for (const [i, n] of news.entries()) {
-    const file = wanted[i].map((title) => files.get(follow(title))).find((f) => f && !used.has(f));
+    const file = wanted[i].map((title) => files.get(follow(title))).find((f) => f && !used.has(f.name) && (f.place || !n.serious))?.name;
     if (file) choice.set(n, (used.add(file), file));
   }
   if (!choice.size) return new Map();
@@ -143,13 +147,14 @@ export async function getNews(count = 8, { now = new Date(), write = async (head
   const news = pickNews(days.map((d) => (d.status === "fulfilled" ? d.value : [])), count);
   const light = news.filter((n) => !n.serious);
   const [photos, lines] = await Promise.all([findPhotos(news).catch(() => new Map<Found, NewsPhoto>()), write(light.map((n) => n.text)).catch(() => [])]);
+  const said = new Set<string>();
   return news.map((n) => ({
     text: n.text,
     url: n.url,
     source: n.source,
     section: n.section,
     serious: n.serious,
-    line: n.serious ? null : (lines[light.indexOf(n)] ?? ourLine(n.text, n.section)),
+    line: n.serious ? null : (lines[light.indexOf(n)] ?? ourLine(n.text, n.section, said)),
     photo: photos.get(n) ?? null,
   }));
 }

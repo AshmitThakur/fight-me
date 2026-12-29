@@ -93,10 +93,11 @@ async function Posts({ topic }: { topic: string }) {
   );
 }
 
-function whatWasDropped({ short, offTopic, copies, samePerson }: Dropped): string {
+function whatWasDropped({ short, offTopic, copies, samePerson, adult }: Dropped): string {
   const reasons = [
     [short, "too short"],
     [offTopic, "off topic"],
+    [adult, "not for this page"],
     [copies, "copy-paste"],
     [samePerson, "extra posts by the same person"],
   ].filter(([n]) => n);

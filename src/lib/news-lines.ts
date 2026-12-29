@@ -24,11 +24,14 @@ const OURS: [when: RegExp, lines: string[]][] = [
 ];
 const FALLBACK = ["We read it three times. It keeps saying that.", "And you thought your Monday was odd.", "Somebody had a meeting about this, and this was the good idea.", "A sentence nobody had on their list for this year."];
 
-/** The same headline always gets the same line, or it would change every time you look. */
-export function ourLine(headline: string, section = ""): string {
-  const lines = OURS.find(([when]) => when.test(headline))?.[1] ?? OURS.find(([when]) => when.test(section))?.[1] ?? FALLBACK;
+/** The same headline always gets the same line, or it would change every time you look. `said` holds the lines already on the page: a joke only works once. */
+export function ourLine(headline: string, section = "", said = new Set<string>()): string {
+  const about = OURS.find(([when]) => when.test(headline))?.[1] ?? OURS.find(([when]) => when.test(section))?.[1] ?? FALLBACK;
   const sum = [...headline].reduce((n, c) => (n * 31 + c.codePointAt(0)!) % 9973, 7);
-  return lines[sum % lines.length];
+  const fresh = [about, FALLBACK].map((list) => list.filter((line) => !said.has(line))).find((list) => list.length) ?? about;
+  const line = fresh[sum % fresh.length];
+  said.add(line);
+  return line;
 }
 
 const SYSTEM = `You write one dry, funny line under each news headline, for a site read by students in India.

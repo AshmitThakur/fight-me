@@ -1,5 +1,6 @@
 import type { Post, RawPost } from "../sources/types";
 import { safeText } from "../text";
+import { isAdult } from "./adult";
 import { overlap, phrases } from "./copies";
 import { findTopic, partAbout } from "./relevance";
 
@@ -9,14 +10,15 @@ const MAX_PER_PERSON = 2;
 const COPY = 0.6; // people change a word or two in a copied post, so it doesn't have to match exactly
 
 /** How many posts were left out, and why. Shown on the page, so nothing disappears quietly. */
-export type Dropped = { short: number; offTopic: number; copies: number; samePerson: number };
+export type Dropped = { short: number; offTopic: number; copies: number; samePerson: number; adult: number };
 
 /**
- * Pipeline step 4. Drops posts that say too little, are about something else, are copies, or are a third
+ * Pipeline step 4. Drops posts that say too little, are about something else, are sexual, are copies, or are a third
  * one by the same person. This is the last place that knows who wrote something: what comes out has no author.
  */
 export function clean(posts: RawPost[], topic: string): { posts: Post[]; dropped: Dropped } {
-  const dropped: Dropped = { short: 0, offTopic: 0, copies: 0, samePerson: 0 };
+  const dropped: Dropped = { short: 0, offTopic: 0, copies: 0, samePerson: 0, adult: 0 };
+  const noAdult = !isAdult(topic); // somebody who asks about it wants to read the arguments about it
   const seen: Set<string>[] = [];
   const perPerson = new Map<string, number>();
   const kept: Post[] = [];
@@ -29,6 +31,10 @@ export function clean(posts: RawPost[], topic: string): { posts: Post[]; dropped
     }
     if (findTopic(topic, post.text) === -1) {
       dropped.offTopic++;
+      continue;
+    }
+    if (noAdult && isAdult(post.text)) {
+      dropped.adult++;
       continue;
     }
     const said = phrases(post.text);

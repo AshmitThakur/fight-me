@@ -68,6 +68,12 @@ describe("the dry line", () => {
     expect(["A very firm decision, until somebody looked at it.", "Please forget last week. They already have."]).toContain(ourLine(text));
     expect(ourLine(text)).toBe(ourLine(text));
   });
+  it("never tells the same joke twice on one page", () => {
+    const said = new Set<string>();
+    const lines = Array.from({ length: 6 }, (_, i) => ourLine(`Candidates are approved for election number ${i}.`, "", said));
+    expect(new Set(lines).size).toBe(6);
+    expect(ourLine("Candidates are approved.", "", said)).not.toBe(""); // all used up: an old one is better than none
+  });
   it("always has something to say", () => expect(ourLine("Something happens somewhere.")).not.toBe(""));
 
   const headline = "The 5th Lancang–Mekong Cooperation Leaders' Meeting takes place in Guilin, China.";
@@ -102,10 +108,10 @@ describe("the whole thing", () => {
         return Response.json({
           query: {
             normalized: [{ from: "cricket", to: "Cricket" }],
-            pages: [{ title: "Guilin", pageimage: "Guilin.jpg" }, { title: "Christmas", pageimage: "Tree.jpg" }, { title: "Radomir Saičić", pageimage: "Face.jpg", categories: [{ title: "Category:Living people" }] }, { title: "Cuba", pageimage: "Flag_of_Cuba.svg" }, { title: "Cricket", pageimage: "Bat.jpg" }],
+            pages: [{ title: "Guilin", pageimage: "Guilin.jpg" }, { title: "Christmas", pageimage: "Tree.jpg" }, { title: "Radomir Saičić", pageimage: "Face.jpg", categories: [{ title: "Category:Living people" }] }, { title: "Cuba", pageimage: "Flag_of_Cuba.svg" }, { title: "Cricket", pageimage: "Bat.jpg" }, { title: "Kurnool district", pageimage: "Fort.jpg", coordinates: [{}] }, { title: "Havana", pageimage: "Attack_on_Havana_1762.jpg", coordinates: [{}] }],
           },
         });
-      const licences: Record<string, string> = { "Guilin.jpg": "CC BY 2.0", "Tree.jpg": "Fair use", "Bat.jpg": "Public domain" };
+      const licences: Record<string, string> = { "Guilin.jpg": "CC BY 2.0", "Tree.jpg": "Fair use", "Bat.jpg": "Public domain", "Fort.jpg": "Public domain", "Attack_on_Havana_1762.jpg": "Public domain" };
       return Response.json({ query: { pages: q.get("titles")!.split("|").map((title) => ({ title, imageinfo: [{ thumburl: `https://upload.wikimedia.org/wikipedia/commons/${title.slice(5)}`, extmetadata: { Artist: { value: '<a href="x">Ann &amp; Co</a>' }, LicenseShortName: { value: licences[title.slice(5)] } } }] })) } });
     });
   const now = new Date("2026-12-28T12:00:00Z");
@@ -117,8 +123,15 @@ describe("the whole thing", () => {
   it("only shows free photos, and never of a living person or a flag", async () => {
     vi.stubGlobal("fetch", web());
     const news = await getNews(8, { now });
-    expect(news.flatMap((n) => (n.photo ? [n.photo.src.split("/").at(-1)] : [])).sort()).toEqual(["Bat.jpg", "Guilin.jpg"]);
+    expect(news.flatMap((n) => (n.photo ? [n.photo.src.split("/").at(-1)] : [])).sort()).toEqual(["Fort.jpg", "Guilin.jpg"]);
     expect(news.find((n) => n.photo?.src.endsWith("Guilin.jpg"))!.photo).toEqual({ src: "https://upload.wikimedia.org/wikipedia/commons/Guilin.jpg", page: "https://commons.wikimedia.org/wiki/File:Guilin.jpg", by: "Ann & Co", licence: "CC BY 2.0", licencePage: "https://creativecommons.org/licenses/by/2.0/" });
+  });
+  it("shows a place above serious news, never a thing or another event", async () => {
+    vi.stubGlobal("fetch", web());
+    const news = await getNews(8, { now });
+    const photoOf = (start: string) => news.find((n) => n.text.startsWith(start))!.photo?.src.split("/").at(-1);
+    expect(photoOf("Six people are killed and ten")).toBe("Fort.jpg"); // not the cricket bat
+    expect(photoOf("The United States launches")).toBeUndefined(); // the photo is of another attack
   });
   it("still works without photos, without the AI, and with a day missing", async () => {
     vi.stubGlobal("fetch", web({ query: () => new Response("", { status: 404 }) }));

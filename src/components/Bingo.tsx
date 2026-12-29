@@ -17,7 +17,7 @@ export function Bingo({ posts }: { posts: { text: string }[] }) {
             className={`flex aspect-square flex-col justify-between p-2 text-[0.7rem] sm:text-[0.9rem] font-semibold leading-tight [overflow-wrap:anywhere] sm:p-3 ${count ? "bg-text text-bg" : "bg-raised text-muted"}`}
           >
             <span>{label}</span>
-            {count > 0 && <span className="self-end text-right"><span className="sr-only">said in </span>{count}<span className="sr-only"> posts</span></span>}
+            {count > 0 && <span className="self-end text-right"><span className="sr-only">said in </span>{count}<span className="sr-only">{count === 1 ? " post" : " posts"}</span></span>}
           </li>
         ))}
       </ul>

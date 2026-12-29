@@ -29,6 +29,18 @@ test("picking a side shows the poll, and nobody finds out which side", async ({ 
   expect(saved).not.toMatch(/yeah|nah/i);
 });
 
+test("the list doesn't give the answer away before you pick", async ({ page }) => {
+  await page.goto("/debates");
+  const row = page.getByRole("listitem").filter({ hasText: "Pineapple belongs on pizza" });
+  await expect(page.getByText(/\d+% (yeah|nah)/)).toHaveCount(0);
+  await row.getByRole("button", { name: /^Yeah/ }).click();
+  await expect(row.getByText("48% are with you.")).toBeVisible();
+  await expect(page.getByText(/\d+% yeah/)).toHaveCount(1); // the others still wait for you
+  await page.reload();
+  await expect(row.getByText("44% nah")).toBeVisible(); // it remembers that you picked
+  await expect(row.getByText(/are with you/)).toHaveCount(0); // but not what
+});
+
 test("a debate without a map goes to the map maker", async ({ page }) => {
   await page.goto("/map/ketchup-belongs-on-eggs");
   await expect(page).toHaveURL(/\/map\/(new\?debate=)?ketchup-belongs-on-eggs$/);

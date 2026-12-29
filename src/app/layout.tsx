@@ -13,7 +13,7 @@ const anybody = localFont({ src: "../../public/fonts/anybody.woff2", variable: "
 const schibsted = localFont({ src: "../../public/fonts/schibsted.woff2", variable: "--font-schibsted", weight: "400 900" }); // made for news
 
 export const metadata: Metadata = {
-  title: { default: `${SITE.name}: pick a side, then meet the other one`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name}: out-argue a duck, then the internet`, template: `%s | ${SITE.name}` },
   description: `${SITE.tagline} Every claim is linked. We roast arguments, never sides.`,
   icons: { icon: "/icon.svg", apple: "/app-icon/180" },
 };

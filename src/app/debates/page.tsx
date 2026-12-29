@@ -15,7 +15,7 @@ export default async function DebatesPage() {
   return (
     <div className="wrap pb-20 pt-8 sm:pt-12">
       <h1 className="display text-[clamp(2.6rem,7vw,6rem)]">{DEBATES.length} things people can&apos;t agree on</h1>
-      <p className="mb-9 mt-4 max-w-2xl text-xl text-muted">Every one is a real poll of real people, which is honestly the worrying part. Think you could have guessed them? <Link href="/guess" className="link text-text">Prove it</Link></p>
+      <p className="mb-9 mt-4 max-w-2xl text-xl text-muted">Pick a side, and the real poll shows up. They asked actual people, which is honestly the worrying part. Think you can guess the numbers? <Link href="/guess" className="link whitespace-nowrap text-text">Prove it</Link></p>
       <DebateList debates={DEBATES} />
 
       <section className="grid items-start gap-x-16 gap-y-8 pt-20 sm:pt-28 lg:grid-cols-[5fr_7fr]">

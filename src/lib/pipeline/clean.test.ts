@@ -40,7 +40,17 @@ describe("clean", () => {
 
   it("says how many it dropped, and why", () => {
     const { dropped } = clean([post({ text: "lol same" }), post({ text: "I just want to talk about my new bicycle today, sorry." })], TOPIC);
-    expect(dropped).toEqual({ short: 1, offTopic: 1, copies: 0, samePerson: 0 });
+    expect(dropped).toEqual({ short: 1, offTopic: 1, copies: 0, samePerson: 0, adult: 0 });
+  });
+
+  it.each(["If you're cumming to her you should be tipping her too", "Tipping gets you free nudes on my page, link below!"])("leaves out sexual posts nobody asked for: %s", (text) => {
+    expect(clean([post({ text })], "tipping")).toMatchObject({ posts: [], dropped: { adult: 1 } });
+  });
+  it.each(["She graduated summa cum laude and still lives off tipping.", "Tipping in Essex and Sussex is a sensitive document."])("keeps innocent ones: %s", (text) => {
+    expect(clean([post({ text })], "tipping").posts).toHaveLength(1);
+  });
+  it("keeps them when the topic itself is about it", () => {
+    expect(clean([post({ text: "A porn ban only moves people to worse websites." })], "porn ban").posts).toHaveLength(1);
   });
 
   it("cuts very long posts to what the database accepts", () => {

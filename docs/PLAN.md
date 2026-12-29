@@ -17,7 +17,7 @@ The code for v1 (maps), v1.1 (right now) and v1.2 (on this day) is written and t
 1. Keys, database, and a first real map ([SETUP.md](SETUP.md))
 2. Read ten maps with a critical eye. The prompts in `frame.ts`, `sort.ts` and `write.ts` will need changes. They always do with real posts.
 3. Sort 100 posts by hand and run `npm run eval`
-4. Put it online and make 10 maps ahead of time
+4. It is online at https://fight-me-seven.vercel.app, without keys. Add them there too ([SETUP.md](SETUP.md), part 4), and make 10 maps ahead of time
 5. Send it to 20 or 30 people from LADC. Debaters will find the weak spots, and real users are worth more on a resume than another feature
 
 ## Then add these, best first
@@ -36,7 +36,7 @@ Kubernetes, Kafka, LangChain, a separate vector database, or a group of AI agent
 
 ## Things that could go wrong
 
-- **Bluesky may refuse Vercel's servers.** The code can sign in with an app password if that happens.
+- **Bluesky may refuse Vercel's servers.** It didn't on 29 December 2026. The code can sign in with an app password if that changes.
 - **Lemmy, Hacker News and Bluesky users aren't typical.** Say it before the interviewer does. The poll is the answer.
 - **A joke on the wrong news story.** The words list and Wikipedia's own section decide, and when in doubt there is no joke. Read the home page before you show it to somebody.
 - **Memes get old in weeks.** The jokes use formats that last (group chat, tier list, compass, receipts), not this month's catchphrase.
