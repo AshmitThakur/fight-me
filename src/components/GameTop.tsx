@@ -11,7 +11,7 @@ export function GameTop({ game, step, of, marks = [] }: { game: GameId; step?: n
         All games
       </Link>
       <span className="flex items-center gap-4">
-        <span className="font-semibold">{GAMES.find((g) => g.id === game)!.name}</span>
+        <span className="font-semibold max-[430px]:sr-only">{GAMES.find((g) => g.id === game)!.name}</span>
         {of !== undefined && step !== undefined && (
           <span className="flex gap-1.5">
             <span className="sr-only">{Math.min(step + 1, of)} of {of}</span>

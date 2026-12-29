@@ -5,6 +5,7 @@ import { EndScreen } from "./EndScreen";
 import { GameTop } from "./GameTop";
 import { Photo } from "./Photo";
 import { SUSPECTS } from "./suspects";
+import { Verdict } from "./Verdict";
 import { dealCases, lineupVerdict, ROUND_SIZE, type Case } from "@/lib/lineup";
 import { useFocusTop } from "@/lib/use-focus";
 import { happened } from "@/lib/use-progress";
@@ -50,7 +51,6 @@ export function LineUp({ day }: { day: number }) {
     <GameTop game="lineup" step={index} of={ROUND_SIZE} marks={picks.map((p, i) => p === cases[i].who)} />
     <div className="wrap grid items-start gap-x-16 gap-y-7 pb-14 pt-4 sm:pt-8 lg:grid-cols-[5fr_7fr]">
       <div>
-        <p className="mb-2 text-lg text-muted">Case {index + 1} of {ROUND_SIZE}</p>
         <h1 ref={top} tabIndex={-1} className="display text-[clamp(1.8rem,5vw,3.4rem)]">What&apos;s wrong with the reply?</h1>
         <div className="mt-6 flex flex-col gap-3 text-xl leading-snug text-ink">
           <p className="max-w-[88%] self-start rounded-[1.4rem] rounded-bl-md bg-[#cfc8da] px-5 py-3">{said}</p>
@@ -59,7 +59,8 @@ export function LineUp({ day }: { day: number }) {
         <div aria-live="polite" className="mt-6 text-lg">
           {answered && (
             <>
-              <p><strong>{pick === who ? "Got them." : who === "nobody" ? "Nobody, actually." : `It was ${nameOf(who)}.`}</strong> {why}</p>
+              <Verdict good={pick === who}>{pick === who ? "Got them" : who === "nobody" ? "Nobody, actually" : `It was ${nameOf(who)}`}</Verdict>
+              <p className="mt-3 text-xl leading-snug">{why}</p>
               <button type="button" autoFocus className="pill pill-solid mt-4 min-h-14 px-8 text-lg" onClick={() => go(() => setIndex(index + 1))}>{index + 1 === ROUND_SIZE ? "See my score" : "Next case"}</button>
             </>
           )}
@@ -70,7 +71,7 @@ export function LineUp({ day }: { day: number }) {
           {SUSPECTS.map(({ id, photo, name, crime }) => (
             <li key={id}>
               <button type="button" disabled={answered} onClick={() => choose(id)} className={`flex h-full w-full flex-col gap-2 overflow-hidden rounded-2xl text-center transition ${answered && id === pick && pick !== who ? "shake" : ""} ${look(id)}`}>
-                <Photo id={photo} decorative sizes="(min-width: 1024px) 14rem, 50vw" className="aspect-[4/3] w-full" />
+                <Photo id={photo} decorative sizes="(min-width: 1024px) 14rem, 50vw" className="aspect-[16/10] w-full" />
                 <span className="flex flex-1 flex-col justify-center px-2 pb-3 sm:px-3">
                   <span className="display block text-[clamp(1.02rem,1.7vw,1.35rem)]">{name}</span>
                   <span className="mt-1 hidden text-[15px] leading-snug sm:block">{crime}</span>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GameStrip } from "@/components/GameStrip";
+import { GamePage } from "@/components/GameStrip";
 import { LoreGame } from "@/components/LoreGame";
 
 export const metadata: Metadata = {
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LorePage() {
-  return <><LoreGame /><GameStrip current="lore" /></>;
+  return <GamePage game="lore"><LoreGame /></GamePage>;
 }

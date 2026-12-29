@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { EndScreen } from "./EndScreen";
 import { GameTop } from "./GameTop";
 import { Stretch } from "./Stretch";
+import { Verdict } from "./Verdict";
 import { Numbers, YeahNah } from "./YeahNah";
 import { mehOf, pollLine } from "@/lib/debates";
 import { happened } from "@/lib/use-progress";
@@ -20,6 +21,14 @@ export function GuessGame({ day, dayLabel }: { day: number; dayLabel: string }) 
   const [index, setIndex] = useState(0);
   const [guess, setGuess] = useState(50);
   const top = useRef<HTMLHeadingElement>(null);
+
+  // After "Lock it in" the whole answer should be on the screen: from the top if it fits, or else down to the button.
+  const result = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!guesses.length) return;
+    window.scrollTo({ top: 0 });
+    result.current?.scrollIntoView({ block: "nearest" });
+  }, [guesses.length]);
 
   const polls = dealPolls(day, round);
   const misses = guesses.map((g, i) => missedBy(g, polls[i]));
@@ -109,14 +118,14 @@ export function GuessGame({ day, dayLabel }: { day: number; dayLabel: string }) 
   return (
     <section>
       <GameTop game="guess" step={index} of={ROUND_SIZE} marks={misses.map((m) => m <= 10)} />
-      <div className="wrap flex flex-col justify-end pb-6 pt-5 max-sm:min-h-52 sm:pt-7">
-        <p className="mb-3 flex flex-wrap gap-x-6 text-lg text-muted"><span>{debate.poll.by} asked {debate.poll.who}</span></p>
-        <h1 ref={top} tabIndex={-1} className="display text-[clamp(2.6rem,7vw,6rem)] sm:min-h-[2.08em]">{debate.claim}</h1>
+      <div className="wrap flex flex-col justify-end pb-5 pt-4 sm:pt-6">
+        <p className="mb-2 text-lg text-muted">{debate.poll.by} asked {debate.poll.who}</p>
+        <h1 ref={top} tabIndex={-1} className="display text-[clamp(2.1rem,4vw,3.4rem)]">{debate.claim}</h1>
       </div>
 
       <div
         {...(locked ? { role: "img", "aria-label": `${debate.yeah}% yeah, ${meh}% meh, ${debate.nah}% nah` } : slider)}
-        className={`relative flex h-[42vw] max-h-[min(26rem,55svh)] min-h-44 sm:min-h-52 touch-pan-y select-none focus-visible:-outline-offset-8 focus-visible:outline-ink ${locked ? "" : "cursor-ew-resize"}`}
+        className={`relative flex h-[42vw] max-h-[min(24rem,31svh)] min-h-36 touch-pan-y select-none focus-visible:-outline-offset-8 focus-visible:outline-ink ${locked ? "" : "cursor-ew-resize"}`}
       >
         {part("YEAH", locked ? debate.yeah : guess, "bg-yeah")}
         {part("MEH", locked ? meh : 0, "bg-meh")}
@@ -131,11 +140,12 @@ export function GuessGame({ day, dayLabel }: { day: number; dayLabel: string }) 
         </div>
       </div>
 
-      <div className="wrap flex min-h-40 flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 text-lg">
-        <div aria-live="polite" className="max-w-2xl flex-[1_1_20rem] max-sm:order-last">
+      <div ref={result} className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5 text-lg max-sm:scroll-mb-20">
+        <div aria-live="polite" className="max-w-2xl flex-[1_1_20rem]">
           {locked ? (
             <>
-              <p><strong>{off === 0 ? "" : `${off} off. `}{reaction(off)}</strong> {debate.joke}</p>
+              <Verdict good={off <= 10}>{off === 0 ? "Exactly right" : `${off} off`}</Verdict>
+              <p className="mt-3 text-xl leading-snug">{reaction(off)} {debate.joke}</p>
               <p className="text-base text-muted">{debate.yeah}% said yeah and {debate.nah}% said nah. {pollLine(debate)} {debate.poll.asked}. <a href={debate.poll.url} target="_blank" rel="noreferrer" className="link text-text">See the poll</a></p>
             </>
           ) : (

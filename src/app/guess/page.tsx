@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GameStrip } from "@/components/GameStrip";
+import { GamePage } from "@/components/GameStrip";
 import { GuessGame } from "@/components/GuessGame";
 import { dayName, dayNumber, today } from "@/lib/day";
 
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"; // the server picks today's five, so an old copy would show yesterday's
 
 export default function GuessPage() {
-  return <><GuessGame day={dayNumber()} dayLabel={dayName(today())} /><GameStrip current="guess" /></>;
+  return <GamePage game="guess"><GuessGame day={dayNumber()} dayLabel={dayName(today())} /></GamePage>;
 }

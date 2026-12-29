@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FightClub } from "@/components/FightClub";
-import { GameStrip } from "@/components/GameStrip";
+import { GamePage } from "@/components/GameStrip";
 import { dayNumber } from "@/lib/day";
 import { readChallenge } from "@/lib/fight";
 
@@ -9,5 +9,5 @@ export const dynamic = "force-dynamic"; // the order of the lines changes every 
 
 export default async function FightPage({ searchParams }: PageProps<"/fight">) {
   const { vs, beat } = await searchParams;
-  return <><FightClub key={`${vs}${beat}`} day={dayNumber()} challenge={readChallenge(vs, beat)} /><GameStrip current="fight" /></>;
+  return <GamePage game="fight"><FightClub key={`${vs}${beat}`} day={dayNumber()} challenge={readChallenge(vs, beat)} /></GamePage>;
 }

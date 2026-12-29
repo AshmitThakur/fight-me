@@ -26,8 +26,15 @@ const GAMES: Record<string, (page: Page) => Promise<void>> = {
     }
   },
   timeline: async (page) => {
-    for (let i = 0; i < 5; i++) await page.getByRole("list").getByRole("button").first().click();
-    await button(page, "See my score").click();
+    for (let i = 0; i < 5; i++) {
+      const what = await page.getByRole("heading", { level: 1 }).innerText();
+      await page.getByRole("list").getByRole("button").first().click();
+      // The answer gets the screen to itself: the same event, its year, and nothing to choose yet.
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(Right|Wrong)\d{4}$/);
+      await expect(page.getByText(what, { exact: true })).toBeInViewport();
+      await expect(page.getByText(/^(Before|After|Between) \d/)).toHaveCount(0);
+      await button(page, i === 4 ? "See my score" : "Next one").click();
+    }
   },
   higher: async (page) => {
     while (true) {
@@ -82,4 +89,21 @@ test("starting again deletes everything, but asks first", async ({ page }) => {
   expect((await saved(page))!.xp).toBeGreaterThan(0);
   await button(page, /^Yes, delete/).click();
   await expect.poll(async () => (await saved(page))!.xp).toBe(0);
+});
+
+test("the answer and the way on are on the screen, without scrolling", async ({ page }) => {
+  const rounds: [path: string, press: string | RegExp, verdict: RegExp, next: string | RegExp][] = [
+    ["/timeline", /^(Before|After)/, /^(Right|Wrong)$/, "Next one"],
+    ["/lineup", /straw man/, /^(Got them|Nobody, actually|It was .+)$/, "Next case"],
+    ["/higher", "More", /^(Yep|Nope)$/, /Keep going|See my score/],
+    ["/guess", "Lock it in", /^(Exactly right|\d+ off)$/, "Next one"],
+    ["/lore", /^Real/, /^(You got it|It really happened|It got you)$/, "Next one"],
+  ];
+  if ((page.viewportSize()?.width ?? 0) > 1000) await page.setViewportSize({ width: 1366, height: 680 }); // an ordinary laptop, minus the browser's own bars
+  for (const [path, press, verdict, next] of rounds) {
+    await page.goto(path);
+    await button(page, press).first().click();
+    await expect(page.locator("main").getByText(verdict).first(), path).toBeInViewport({ ratio: 0.95 });
+    await expect(button(page, next), path).toBeInViewport({ ratio: 0.95 });
+  }
 });

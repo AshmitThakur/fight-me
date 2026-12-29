@@ -176,6 +176,8 @@ One thing to do: five arguments, one at a time. You pick a side, the words stret
 
 ## Bugs worth telling in an interview
 
+- **Time machine asked the next question before you had read the answer.** What you just did was one small line, next to a huge new photo. Now the answer has the screen to itself (`TimeMachine.tsx`), and right or wrong looks the same in every game (`Verdict.tsx`). A test plays one turn of five games on a small laptop and a phone, and fails if the verdict or the next button is off the screen.
+- **The duck never said what the fight was about.** New players read "Nobody owes you bread" and gave up. Now every opponent has one sentence that sets the scene (`about` in `fight.ts`), and "ask for a source" only comes with the second line.
 - **Both main buttons led to an apology.** Without an AI key, "Map the fight" ended on "OOF". Every test passed, because the tests had a pretend key. Now `has-ai.ts` decides where the button goes before you press it.
 
 - **A broken save crashed the home page.** Scores live in the browser, where anybody can change them. A score of -3 asked for opponent number -3. Now `load()` checks every number, and a test loads nonsense.

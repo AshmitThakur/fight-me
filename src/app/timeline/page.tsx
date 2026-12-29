@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GameStrip } from "@/components/GameStrip";
+import { GamePage } from "@/components/GameStrip";
 import { TimeMachine } from "@/components/TimeMachine";
 import { dayNumber } from "@/lib/day";
 
@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Time machine", description: "Put fiv
 export const dynamic = "force-dynamic"; // the first round is the same for everybody today
 
 export default function TimemachinePage() {
-  return <><TimeMachine day={dayNumber()} /><GameStrip current="timeline" /></>;
+  return <GamePage game="timeline"><TimeMachine day={dayNumber()} /></GamePage>;
 }

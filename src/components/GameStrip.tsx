@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/arcade";
+import type { ReactNode } from "react";
 import type { GameId } from "@/lib/progress";
 import { Photo } from "./Photo";
 
+/** A game gets the whole screen. The other games only start below it, so nothing pulls at you while you play. */
+export function GamePage({ game, children }: { game: GameId; children: ReactNode }) {
+  return (
+    <>
+      <div className="min-h-[calc(100svh-5rem)]">{children}</div>
+      <GameStrip current={game} />
+    </>
+  );
+}
+
 /** The other games, under every game, so you can jump straight to one without going back first. */
-export function GameStrip({ current }: { current: GameId }) {
+function GameStrip({ current }: { current: GameId }) {
   return (
     <nav aria-label="Other games" className="mt-6 border-t border-line">
       <div className="wrap py-10">

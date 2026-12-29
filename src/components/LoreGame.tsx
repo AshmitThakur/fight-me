@@ -6,6 +6,7 @@ import { GameTop } from "./GameTop";
 import { Photo } from "./Photo";
 import { Stretch } from "./Stretch";
 import { SwipePhoto } from "./SwipePhoto";
+import { Verdict } from "./Verdict";
 import { useFocusTop } from "@/lib/use-focus";
 import { happened } from "@/lib/use-progress";
 import { dealRound, LORE, ROUND_SIZE, verdict } from "@/lib/lore";
@@ -41,7 +42,7 @@ export function LoreGame() {
   function answer(real: boolean) {
     if (guesses.length > index) return;
     const all = [...guesses, real];
-    setGuesses(all);
+    go(() => setGuesses(all)); // the answer is at the top, and on a phone the buttons are not
     if (all.length === ROUND_SIZE) happened({ type: "lore", right: all.filter((guess, i) => guess === cards[i].real).length, of: ROUND_SIZE });
   }
 
@@ -65,7 +66,7 @@ export function LoreGame() {
   return (
     <>
       <GameTop game="lore" step={index} of={ROUND_SIZE} marks={guesses.map((guess, i) => guess === cards[i].real)} />
-      <div className="wrap grid items-center gap-x-14 gap-y-7 pb-9 pt-5 md:min-h-[30rem] md:grid-cols-[5fr_7fr]">
+      <div className="wrap grid items-center gap-x-14 gap-y-4 pb-5 pt-3 md:grid-cols-[5fr_7fr]">
         <SwipePhoto
           key={card.id}
           photo={card.photo}
@@ -73,29 +74,30 @@ export function LoreGame() {
           locked={answered}
           wrong={answered && !right}
           onSwipe={(side) => answer(side === "left")}
-          className="page-in h-60 w-full md:aspect-[5/4] md:h-auto"
+          className="page-in h-40 w-full md:h-[min(24rem,42svh)]"
           stamp={answered && <span aria-hidden="true" className={`stamp display absolute inset-x-0 bottom-6 mx-auto w-fit -rotate-6 border-4 border-ink px-6 py-1 text-6xl text-ink ${card.real ? "bg-yeah" : "bg-nah"}`}>{card.real ? "REAL" : "CAP"}</span>}
         />
         <div>
           <p className="mb-3 flex gap-6 text-muted"><span>{card.year}</span>{!answered && <span>Throw the photo left for real, right for cap</span>}</p>
-          <h1 ref={top} tabIndex={-1} className="display text-[clamp(1.9rem,4vw,3.3rem)]">{card.claim}</h1>
+          <h1 ref={top} tabIndex={-1} className="display text-[clamp(1.55rem,3vw,2.6rem)]">{card.claim}</h1>
           <div aria-live="polite">
             {answered && (
               <>
-                <p className="mt-5 max-w-xl text-lg"><strong>{right ? "You got it." : card.real ? "It really happened." : "It got you."}</strong> {card.facts}</p>
+                <p className="mt-4"><Verdict good={right}>{right ? "You got it" : card.real ? "It really happened" : "It got you"}</Verdict></p>
+                <p className="mt-3 max-w-xl text-lg">{card.facts}</p>
                 <p className="mt-3 text-lg text-muted">{card.joke}</p>
               </>
             )}
           </div>
           {answered && (
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button className="pill pill-solid text-lg" onClick={() => go(() => setIndex(index + 1))}>{index + 1 === ROUND_SIZE ? "See my score" : "Next one"}</button>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button className="pill pill-solid min-h-14 px-8 text-lg" onClick={() => go(() => setIndex(index + 1))}>{index + 1 === ROUND_SIZE ? "See my score" : "Next one"}</button>
               <a href={card.url} target="_blank" rel="noreferrer" className="link py-2">Check it on {card.source}</a>
             </div>
           )}
         </div>
       </div>
-      <div className={`stretchy flex transition-[height] ${answered ? "h-28 sm:h-36" : "h-[30vw] max-h-80 min-h-40"}`}>
+      <div className={`stretchy flex transition-[height] ${answered ? "h-14 sm:h-20" : "h-[30vw] max-h-[min(18rem,22svh)] min-h-28"}`}>
         {choice(true)}
         {choice(false)}
       </div>

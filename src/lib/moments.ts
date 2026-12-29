@@ -53,3 +53,10 @@ export function timelineVerdict(right: number): string {
   if (right >= 1) return "Time is a circle, apparently, and you got dizzy.";
   return "You put the Moon landing before the wheel. How did they get there?";
 }
+
+/** What a gap in the timeline is called. Gap 0 is before everything. */
+export function gapName(line: Moment[], gap: number): string {
+  if (gap === 0) return `Before ${line[0].year}`;
+  if (gap === line.length) return `After ${line[gap - 1].year}`;
+  return `Between ${line[gap - 1].year} and ${line[gap].year}`;
+}

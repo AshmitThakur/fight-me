@@ -13,7 +13,7 @@ export function dealPolls(day: number, round: number, all: Debate[] = DEBATES): 
 export const missedBy = (guess: number, debate: Pick<Debate, "yeah">) => Math.abs(guess - debate.yeah);
 
 export function reaction(off: number): string {
-  if (off === 0) return "Exactly right. Creepy. Are you the public?";
+  if (off === 0) return "Creepy. Are you the public?";
   if (off <= 5) return "You know these people. We're sorry.";
   if (off <= 15) return "Not bad, for a guess you'll later call a feeling.";
   if (off <= 30) return "The public has surprised you. It does that. Usually on a Thursday.";
