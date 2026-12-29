@@ -147,7 +147,8 @@ export function record(old: Progress, h: Happening, day: number, hour: number): 
     p.best.fight = h.won && h.level === beaten + 1 ? h.level : beaten; // a friend's link can take you to a later one, but it doesn't open the ones between
   }
   if (h.type === "mod") p.best.mod = Math.max(p.best.mod ?? 0, h.points);
-  if (gained) notes.unshift({ kind: "xp", title: `+${gained} XP` });
+  // Five in a row on the home page would cover the next claim, so a pick only moves the number in the header.
+  if (gained && h.type !== "pick") notes.unshift({ kind: "xp", title: `+${gained} XP` });
 
   for (const quest of questsFor(day)) {
     const n = quest.count(h);

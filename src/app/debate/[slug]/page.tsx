@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DebateBar } from "@/components/DebateBar";
 import { PickASide } from "@/components/PickASide";
+import { ShareButton } from "@/components/ShareButton";
 import { DEBATES, findDebate } from "@/lib/debates";
 
 export const dynamicParams = false; // any other address is a 404
@@ -21,7 +22,12 @@ export default async function DebatePage({ params }: PageProps<"/debate/[slug]">
 
   return (
     <>
-      <PickASide debates={[debate]} />
+      <PickASide
+        key={debate.slug}
+        debate={debate}
+        top={<p className="mb-3 text-lg"><strong>Pick a side, then meet the other one.</strong></p>}
+        next={<><Link href={`/debate/${others[0].slug}`} className="pill pill-solid min-h-14 px-7 text-lg">Next argument</Link><ShareButton text={`${debate.claim}. Yeah or nah? Fight me.`} path={`/debate/${debate.slug}`} /></>}
+      />
       <section className="wrap pb-20 pt-10">
         <h2 className="display mb-6 text-[clamp(1.9rem,3.6vw,2.8rem)]">Not done arguing?</h2>
         <ul className="grid items-start gap-x-10 gap-y-8 md:grid-cols-3">

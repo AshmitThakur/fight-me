@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore, type RefObject } from "react
 /** One switch for everything that moves by itself. The CSS reads data-still on <html>, and the scripts read it here. */
 const KEY = "still";
 const CHANGED = "still-changed";
-const isMoving = () => document.documentElement.dataset.still === undefined && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const isMoving = () => document.documentElement.dataset.still === undefined && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function subscribe(listener: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");

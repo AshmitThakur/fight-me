@@ -6,16 +6,17 @@ import { Stretch } from "./Stretch";
 import { levelOf, LEVELS } from "@/lib/progress";
 import { useProgress } from "@/lib/use-progress";
 
-/** The small one in the header. It keeps its space while it loads, so the header never jumps. */
+/** The small one in the header. It only appears once you have points, because before that it means nothing. */
 export function LevelChip() {
   const progress = useProgress();
-  const level = levelOf(progress?.xp ?? 0);
+  if (!progress?.xp) return null;
+  const level = levelOf(progress.xp);
   return (
-    <Link href="/me" className={`pill relative min-w-0 max-w-[12.5rem] gap-1.5 overflow-hidden py-0 pl-1.5 text-[15px] ${progress ? "" : "invisible"}`}>
+    <Link href="/me" className={`pill relative min-w-0 max-w-[12.5rem] gap-1.5 overflow-hidden py-0 pl-1.5 text-[15px]`}>
       <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-yeah/35" style={{ width: `${level.share * 100}%` }} />
       <Emblem league={level.number} className="relative h-9 shrink-0" />
       <span className="relative truncate max-sm:sr-only"><span className="sr-only">Your league: </span>{level.name}</span>
-      <span className="relative whitespace-nowrap sm:sr-only max-[379px]:sr-only">{(progress?.xp ?? 0).toLocaleString("en")} XP</span>
+      <span className="relative whitespace-nowrap sm:sr-only max-[379px]:sr-only">{progress.xp.toLocaleString("en")} XP</span>
     </Link>
   );
 }

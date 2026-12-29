@@ -115,13 +115,13 @@ History retold as group chats: the Soviet Union's republics leave one by one, an
 
 ## The fight
 
-The first thing on the home page, and the main game at `/fight`. You defend something silly against an animal that argues like somebody you know.
+The main game, at `/fight`. You defend something silly against an animal that argues like somebody you know.
 
 | File | Its job |
 | --- | --- |
 | `src/lib/fight.ts` | All eight opponents, all their lines, and the rules. `hit()` takes the state and an answer and gives back the new state |
 | `src/components/FightRing.tsx` | One fight. The two giant words are the health bar |
-| `src/components/HomeFight.tsx`, `FightClub.tsx` | The fight on the home page, and the page with all eight |
+| `src/components/FightClub.tsx` | The page with all eight, and what happens before and after a fight |
 | `src/lib/fight.test.ts`, `e2e/fight.spec.ts` | Play thousands of fights in code, and whole ones in a browser |
 
 | They might ask | Your answer |
@@ -136,7 +136,7 @@ The first thing on the home page, and the main game at `/fight`. You defend some
 
 `src/lib/facts.ts` holds the fun facts. A test makes sure that none of them gives away an answer in "Real or cap?".
 
-**Why is the home page so short?** The first version had twelve sections, and the first person who used it said it was overwhelming. Now it has four: a fight, a fact, the news, and the way to everything else. A browser test fails if somebody adds a fifth.
+**Why isn't the duck on the home page any more?** It used to be the first thing you saw, and people couldn't tell what the site was for. See "The home page".
 
 ## Mod for a minute
 
@@ -153,7 +153,30 @@ The first thing on the home page, and the main game at `/fight`. You defend some
 | Is it fair to slow readers? | "Slower, please" gives twice the time for the same comments. A test checks that. |
 | Can you cheat by deleting everything? | No. A test plays that, and doing nothing as well. Both get fired every time. |
 
+## The home page
+
+One thing to do: five arguments, one at a time. You pick a side, the words stretch to a real poll, and you get the best point against you. After five you see how often you were with most people.
+
+| File | Its job |
+| --- | --- |
+| `src/app/page.tsx` | The five arguments, a box for your own topic, and three ways on |
+| `src/components/DailyFive.tsx` | Remembers where you are in the round. Your answers live here and are gone when you leave |
+| `src/components/PickASide.tsx` | One argument. The page of a single debate uses the same one |
+| `src/lib/daily.ts` | Picks the five for a day, the same for everybody. One of them is real politics, and never the first |
+| `src/lib/points.ts` | The best short point on both sides of all 48 debates |
+| `src/lib/places.ts` | The whole menu, for the header and for the phone |
+| `src/lib/ai/has-ai.ts` | Is there an AI key? If not, "show me" leads to the real posts and never to an error |
+
+| They might ask | Your answer |
+| --- | --- |
+| Why did you change it? | The old one had a duck fight, a fun fact, the news and a search box. Each was fine, but nobody could say what the site was for. Now you learn it by doing it once. |
+| How do you know it's clear? | A browser test checks that a new visitor sees both answers and the instruction without scrolling, on a laptop and a phone. That only proves it is visible. Watching five real people use it is still to do. |
+| Who wrote the points? | We did, and the page says "in our words". They have no link, because they are arguments and not facts. Everything on a map does have one. Once real maps exist, the best real argument can take their place. |
+| How is that neutral? | Both sides always have one, and a test fails if one side gets much more room, for one debate or for all of them together. A test can't check tone, so read them yourself. |
+
 ## Bugs worth telling in an interview
+
+- **Both main buttons led to an apology.** Without an AI key, "Map the fight" ended on "OOF". Every test passed, because the tests had a pretend key. Now `has-ai.ts` decides where the button goes before you press it.
 
 - **A broken save crashed the home page.** Scores live in the browser, where anybody can change them. A score of -3 asked for opponent number -3. Now `load()` checks every number, and a test loads nonsense.
 - **Very large text pushed the page sideways.** Some people set their browser to twice the normal size, and then the menu and long headings stuck out. The test changes the size in the browser itself, because making letters bigger with CSS doesn't move the breakpoints and so tests something else.
@@ -164,7 +187,7 @@ The first thing on the home page, and the main game at `/fight`. You defend some
 
 ## The news desk
 
-The home page shows four stories of the last two days.
+`/now` shows eight stories of the last two days. The home page only mentions one, as a way in.
 
 | File | Its job |
 | --- | --- |

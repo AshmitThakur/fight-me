@@ -3,7 +3,7 @@ import { ask, expect, test } from "./helpers";
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   for (const [path, text] of [
-    ["/", "Start your own fight"],
+    ["/", "Got your own argument?"],
     ["/map/sample", "That is what elections are for"],
     ["/debates", "Pineapple belongs on pizza"],
     ["/posts?topic=tea", "posts made it"],
@@ -17,7 +17,7 @@ test.describe("without JavaScript", () => {
   test("the form still works, and says what is missing", async ({ page }) => {
     await page.goto("/");
     await page.locator("#topic").fill("tea");
-    await page.getByRole("button", { name: "Map the fight" }).click();
+    await page.getByRole("button", { name: "Show me both sides" }).click();
     await expect(page.locator("noscript p")).toBeVisible();
     await page.locator("noscript a").click();
     await expect(page.getByText("posts made it")).toBeVisible();

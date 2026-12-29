@@ -35,7 +35,7 @@ test.describe("after a game", () => {
 
 test.describe("the news", () => {
   test("jokes about light stories only, and always names the paper", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/now");
     const news = page.locator("#news");
     const story = news.locator("article:not([inert])");
     await expect(story).toContainText("Serious");
@@ -101,7 +101,7 @@ test("only photos from Wikimedia Commons go through our server", async ({ reques
 
 test("on a phone, tapping a headline brings its photo back into view", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto("/");
+  await page.goto("/now");
   const last = page.locator("#news li button").last();
   await last.scrollIntoViewIfNeeded();
   await last.click();

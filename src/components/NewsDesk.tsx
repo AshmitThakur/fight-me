@@ -28,10 +28,10 @@ export function NewsDesk({ news }: { news: News[] }) {
   }
 
   return (
-    <section ref={box} id="news" className="scroll-mt-4 border-y border-line">
-      <div className="wrap py-14 sm:py-20">
+    <section ref={box} id="news" className="scroll-mt-4 border-b border-line">
+      <div className="wrap pb-14 pt-8 sm:pb-20 sm:pt-10">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-          <h2 className="display text-[clamp(2.1rem,4.4vw,3.6rem)]">Breaking news, unfortunately</h2>
+          <h1 className="display text-[clamp(2.4rem,5.4vw,4.4rem)]">Breaking news, unfortunately</h1>
           <p className="max-w-sm text-muted">Real headlines from Wikipedia. The pink bubbles are ours, and they&apos;re jokes.</p>
         </div>
         <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[7fr_5fr]">

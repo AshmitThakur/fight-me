@@ -18,16 +18,17 @@ async function play(page: Page, id: string, kind: Kind) {
   }
 }
 
-test("the home page is a fight: win it, and the next animal is waiting", async ({ page }) => {
-  await page.goto("/");
+test("win a fight, and the next animal is waiting", async ({ page }) => {
+  await page.goto("/fight");
+  await page.locator("ol button").first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Out-argue a duck");
   await play(page, "duck", "good");
-  await expect(page.getByRole("heading", { name: "You won" })).toBeVisible();
+  await page.getByRole("button", { name: "What now?" }).click();
   await expect(page.getByText("The duck has blocked you.")).toBeVisible();
   await page.getByRole("button", { name: "Next: the family group chat" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Out-argue the family group chat");
-  await page.reload(); // it remembers
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Out-argue the family group chat");
+  await page.goto("/fight"); // it remembers
+  await expect(page.locator("ol button").nth(1)).toBeEnabled();
 });
 
 test("bad comebacks lose, and nothing opens", async ({ page }) => {
@@ -83,28 +84,19 @@ test("very large text doesn't push the page sideways", async ({ page, context })
   }
 });
 
-test("asking for a source works once", async ({ page }) => {
-  await page.goto("/");
-  const source = page.getByRole("button", { name: /Source\?/ });
-  const bar = page.getByRole("img", { name: /of the bar/ });
-  await expect(bar).toHaveAttribute("aria-label", /You have 50%/);
-  await source.click();
-  await expect(bar).toHaveAttribute("aria-label", /You have (65|36)%/);
+test("a new player reads what the fight is about, and can ask for a source once", async ({ page }) => {
+  await page.goto("/fight");
+  await page.locator("ol button").first().click();
+  await expect(page.getByText("A duck wants your bread.")).toBeInViewport();
+  await expect(page.getByText(/Tap the reply that sees through it/)).toBeVisible();
+  const source = page.getByRole("button", { name: /ask for a source/ });
+  await expect(source).toHaveCount(0); // one thing at a time: it comes with the second line
+  await page.locator("section[aria-label^='You against'] ul button").first().click();
   await page.getByRole("button", { name: "Keep going" }).click();
+  const bar = page.getByRole("img", { name: /of the bar/ });
+  const before = await bar.getAttribute("aria-label");
+  await source.click();
+  await expect(bar).not.toHaveAttribute("aria-label", before!);
+  await page.getByRole("button", { name: /^(Keep going|See who won)$/ }).click();
   await expect(source).toHaveCount(0);
-});
-
-test("the home page stays short", async ({ page }) => {
-  await page.goto("/");
-  expect(await page.locator("main section").count()).toBeLessThanOrEqual(4);
-  await expect(page.locator("#news li")).toHaveCount(await page.locator("#news article").count());
-});
-
-test("one fact at a time, each with its source", async ({ page }) => {
-  await page.goto("/");
-  const card = page.getByRole("region", { name: "A fun fact" });
-  const first = await card.getByRole("heading").innerText();
-  await card.getByRole("button", { name: "Another one" }).click();
-  await expect(card.getByRole("heading")).not.toHaveText(first);
-  await expect(card.getByRole("link", { name: /^Yes, really/ })).toHaveAttribute("href", /^https:\/\//);
 });

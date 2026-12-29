@@ -32,5 +32,5 @@ export const tooWide = (page: Page) => page.evaluate(() => document.documentElem
 export async function ask(page: Page, topic: string) {
   await page.goto("/map/new");
   await page.getByLabel("Topic").fill(topic);
-  await page.getByRole("button", { name: "Map the fight" }).click();
+  await page.getByRole("button", { name: "Show me both sides" }).click();
 }

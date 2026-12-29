@@ -20,7 +20,7 @@ type Told = { said: string; answer: string; stamp: string; what: string; hurt: b
 
 /**
  * One fight. The photo is the opponent, and the two giant words are the health bar: whoever is winning the argument
- * takes up more of the screen. `end` draws what comes after, and `title` lets the home page say something else.
+ * takes up more of the screen. `end` draws what comes after, and `title` is the heading.
  */
 export function FightRing({ opponent, level, seed, title, end }: { opponent: Opponent; level: number; seed: number; title: ReactNode; end: (won: boolean, share: number) => ReactNode }) {
   const [moves] = useState(() => deal(opponent, seed));
@@ -94,7 +94,13 @@ export function FightRing({ opponent, level, seed, title, end }: { opponent: Opp
           ) : (
             <>
               {title}
-              <p className="mt-2 text-lg text-muted">Your side: <strong className="text-text">{opponent.claim}</strong></p>
+              {!told && fight.at === 0 && (
+                <>
+                  <p className="mt-2 text-lg leading-snug">{opponent.about}</p>
+                  <p className="mt-2 text-lg leading-snug text-muted">Nearly everything it says is a cheap trick. Tap the reply that sees through it.</p>
+                </>
+              )}
+              {(told || fight.at > 0) && <p className="mt-2 text-lg text-muted">You say: <strong className="text-text">{opponent.claim}</strong></p>}
               {told ? (
                 <div className="page-in mt-5">
                   <p className="ml-auto w-fit max-w-[88%] rounded-[1.4rem] rounded-br-md bg-yeah px-5 py-3 text-lg font-semibold leading-snug text-ink"><span className="sr-only">You: </span>{told.said}</p>
@@ -112,9 +118,9 @@ export function FightRing({ opponent, level, seed, title, end }: { opponent: Opp
                       </li>
                     ))}
                   </ul>
-                  {!fight.asked && (
+                  {!fight.asked && fight.at > 0 && (
                     <button type="button" onClick={(e) => answer({ kind: "source", works: move.source[0] }, "Source?", move.source[1], move.source[0] ? "" : "Asking for a source only hurts people who don't have one.", e)} className="mt-3 min-h-11 cursor-pointer text-left text-muted">
-                      <span className="link text-text">&ldquo;Source?&rdquo;</span> Once per fight. Hurts, unless it has one.
+                      Or <span className="link text-text">ask for a source</span>. It works once, and only if there isn&apos;t one.
                     </button>
                   )}
                 </div>

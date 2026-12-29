@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TodayTabs } from "@/components/NavLinks";
 import { CommonsPhoto, Photo } from "@/components/Photo";
 import { dayName, isDay, shiftDay, today } from "@/lib/day";
 import { postsHref } from "@/lib/links";
@@ -17,7 +18,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
 
   return (
     <>
-      <div className="wrap pb-16 pt-8 sm:pt-12">
+      <TodayTabs />
+      <div className="wrap pb-16 pt-8 sm:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <h1 className="display text-[clamp(2.6rem,7vw,6rem)]">On this day, {dayName(day)}</h1>
           <nav aria-label="Other days" className="flex flex-wrap gap-3">

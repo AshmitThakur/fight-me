@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { MapMaker } from "@/components/MapMaker";
+import { redirect } from "next/navigation";
 import { TopicForm } from "@/components/TopicForm";
+import { hasAi } from "@/lib/ai/has-ai";
 import { findDebate } from "@/lib/debates";
 import { postsHref } from "@/lib/links";
 
@@ -14,6 +16,7 @@ export default async function NewMapPage({ searchParams }: PageProps<"/map/new">
   const debate = findDebate(text(params.debate));
   const topic = text(params.topic);
 
+  if (!hasAi() && (debate || topic.length >= 2)) redirect(postsHref(debate?.topic ?? topic));
   if (debate) return <MapMaker key={debate.slug} request={{ debate: debate.slug }} title={debate.claim} />;
   if (topic.length >= 2) {
     return (
@@ -26,7 +29,7 @@ export default async function NewMapPage({ searchParams }: PageProps<"/map/new">
   return (
     <div className="wrap pb-24 pt-8 sm:pt-12">
       <h1 className="display mb-4 text-[clamp(2.6rem,7vw,6rem)]">What are we arguing about?</h1>
-      <p className="mb-7 max-w-2xl text-lg text-muted">Type any topic. We read what people post about it and show the best points on both sides.</p>
+      <p className="mb-7 max-w-2xl text-lg text-muted">Type any topic. {hasAi() ? "We read what people post about it and show the best points on both sides." : "We show you what people really post about it."}</p>
       <div className="max-w-3xl"><TopicForm /></div>
     </div>
   );

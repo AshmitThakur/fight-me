@@ -18,12 +18,14 @@ export type Move = {
   slip: string; // what went wrong with the bad comeback
   source: [works: boolean, answer: string]; // what happens when you ask for a source. Some of them have one.
 };
-export type Opponent = { id: string; name: string; word: string; photo: PhotoId; line: string; claim: string; start: number; moves: Move[]; win: string; lose: string };
+/** `about` says what the fight is about, for somebody who has never seen the game. `claim` is your side of it. */
+export type Opponent = { id: string; name: string; word: string; photo: PhotoId; line: string; about: string; claim: string; start: number; moves: Move[]; win: string; lose: string };
 
 export const OPPONENTS: Opponent[] = [
   {
     id: "duck", name: "a duck", word: "DUCK", photo: "duck", start: 50,
     line: "Offended since birth. Has never read an article.",
+    about: "A duck wants your bread. You said no, and now it's arguing.",
     claim: "Nobody owes you bread.",
     win: "The duck has blocked you.",
     lose: "You lost an argument to a duck. Nobody has to know. We'll be telling people.",
@@ -87,6 +89,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "pig", name: "the family group chat", word: "UNCLE", photo: "pig", start: 48,
     line: "Forwarded many times. Good morning. Good morning. Good morning.",
+    about: "Your uncle blames your phone for everything. You don't.",
     claim: "It's not because of the phone.",
     win: "Uncle has left the group. He'll be back in four minutes.",
     lose: "Your picture has been sent to forty relatives with a sad song.",
@@ -150,6 +153,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "cat", name: "a cat in management", word: "CAT", photo: "cat", start: 46,
     line: "Regional Head of Synergy. Knocks things off desks.",
+    about: "Your boss is a cat, and he loves meetings. You think an email is enough.",
     claim: "This meeting could have been an email.",
     win: "Meeting cancelled. People are crying in the corridor. Happy ones.",
     lose: "You are now the owner of this meeting. It repeats weekly, forever.",
@@ -213,6 +217,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "lion", name: "the group project leader", word: "LION", photo: "lion", start: 44,
     line: "Made the group chat. That was the last we heard of him.",
+    about: "He led the group project and did nothing. Now he wants the marks.",
     claim: "You did none of the work.",
     win: "The lion has opened PowerPoint. Scientists are watching from a safe distance.",
     lose: "You're doing his slides too. He'd like a different font.",
@@ -276,6 +281,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "cobra", name: "the friend who owes you money", word: "SNAKE", photo: "cobra", start: 42,
     line: "'Bro I'll send it tonight.' That was in March.",
+    about: "You lent him 500. He'd rather talk about something else.",
     claim: "You owe me five hundred.",
     win: "₹500 received. Frame it. This will never happen again.",
     lose: "You've lent him another two hundred. We watched you do it.",
@@ -339,6 +345,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "rhino", name: "a founder on LinkedIn", word: "RHINO", photo: "rhino", start: 41,
     line: "Visionary. Speaker. Charges at everything. Agree?",
+    about: "He says successful people don't sleep. You like sleeping.",
     claim: "Sleeping eight hours is fine.",
     win: "The rhino is writing eleven paragraphs about how humble this made him.",
     lose: "Congratulations, you're the unpaid co-founder. It's a family here.",
@@ -402,6 +409,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "owl", name: "Professor Actually", word: "OWL", photo: "owl", start: 39,
     line: "Awake at 3 am, because somebody online used a comma wrong.",
+    about: "He put tomatoes in the fruit salad, because a tomato is a fruit.",
     claim: "Tomatoes don't belong in a fruit salad.",
     win: "The owl has gone to look something up. We won't see it until spring.",
     lose: "You've been corrected in front of everybody. There will be a follow-up email.",
@@ -465,6 +473,7 @@ export const OPPONENTS: Opponent[] = [
   {
     id: "emu", name: "the emu", word: "EMU", photo: "emu", start: 38,
     line: "Undefeated since 1932. Has receipts. Real ones.",
+    about: "In 1932, Australia's army lost to emus. You're trying to call it a draw.",
     claim: "Fine, the Emu War was a draw.",
     win: "You did what the Australian army couldn't.",
     lose: "Emus 2, humans 0.",

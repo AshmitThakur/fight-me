@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "How it works" };
 const RULES = [
   ["We roast arguments, never sides", "Both sides get the same number of slots, the same layout and the same jokes. The page never names a winner."],
   ["Every argument needs a receipt", "A quote has to appear word for word in the post it links to. If it doesn't, our code throws it out."],
+  ["Except for one line, which is ours","The point against you, right after you pick, is written by us. Both sides of every debate got one, about equally long. It's an argument and not a fact, so it comes without a link."],
   ["\"Trust me bro\" doesn't mean false", "It means the post gives no source. The claim could still be true, so go and check."],
   ["We don't care who said it", "Names are used for a moment, so one person can't fill the map, and then dropped. They are never saved or shown."],
   ["We never put words in anyone's mouth", "In the history group chats only countries, crowds, animals and things talk. The dates and numbers are real, and the messages are jokes."],

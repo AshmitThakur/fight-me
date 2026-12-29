@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TodayTabs } from "@/components/NavLinks";
 import { Photo } from "@/components/Photo";
 import { CHATS, preview, unread } from "@/lib/chats";
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 /** The inbox. */
 export default function ChatsPage() {
   return (
-    <div className="wrap pb-20 pt-8 sm:pt-12">
+    <>
+    <TodayTabs />
+    <div className="wrap pb-20 pt-8 sm:pt-10">
       <h1 className="display text-[clamp(2.6rem,7vw,6rem)]">History, but it&apos;s a group chat</h1>
       <p className="mb-10 mt-4 max-w-2xl text-xl text-muted">Real events, fake messages. The facts and their sources are at the end of every chat.</p>
       <ul>
@@ -32,5 +35,6 @@ export default function ChatsPage() {
         ))}
       </ul>
     </div>
+    </>
   );
 }

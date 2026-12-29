@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Bingo } from "@/components/Bingo";
 import { Photo } from "@/components/Photo";
 import { TopicForm } from "@/components/TopicForm";
+import { hasAi } from "@/lib/ai/has-ai";
 import { isHeavy } from "@/lib/heavy";
 import { newMapHref } from "@/lib/links";
 import type { Dropped } from "@/lib/pipeline/clean";
@@ -26,7 +27,7 @@ export default async function PostsPage({ searchParams }: PageProps<"/posts">) {
 
   return (
     <div className="wrap pb-16 pt-8 sm:pt-12">
-      <h1 className="display mb-7 text-[clamp(2.6rem,7vw,6rem)] break-words">{topic || "Pick a topic first"}</h1>
+      <h1 className="display mb-7 text-[clamp(2.2rem,5.4vw,4.6rem)] break-words">{topic ? <>What people say about <span className="text-link">{topic}</span></> : "What do you want to argue about?"}</h1>
       <div className="max-w-3xl"><TopicForm topic={topic} key={topic} action="/posts" button="Read the posts" /></div>
       {topic.length >= 2 && (
         <>
@@ -59,7 +60,7 @@ async function Posts({ topic }: { topic: string }) {
           <li key={r.source} className="flex items-center gap-2.5">
             <span aria-hidden="true" className={`size-3 rounded-full ${r.problem ? "border-2 border-text" : "bg-text"}`} />
             <strong>{SOURCE_NAMES[r.source]}</strong>
-            <span className="text-muted">{r.problem ? `Not working: it ${r.problem}` : `${r.found} posts in ${(r.ms / 1000).toFixed(1)} seconds${r.note ? ` (${r.note})` : ""}`}</span>
+            <span className="text-muted">{r.problem ? `Not working: it ${r.problem}` : `${r.found} posts${r.note ? ` (${r.note})` : ""}`}</span>
           </li>
         ))}
       </ul>
@@ -77,16 +78,16 @@ async function Posts({ topic }: { topic: string }) {
         </div>
       ) : (
         <>
-          <p className="mb-12 mt-8 max-w-2xl text-lg text-muted">
+          <p className="mb-9 mt-5 max-w-2xl text-lg text-muted">
             <strong className="text-text">{posts.length} posts made it.</strong> {whatWasDropped(dropped)}{" "}
-            <Link href={newMapHref(topic)} className="link text-text">Sort them into yeah and nah</Link>
+            {hasAi() && <Link href={newMapHref(topic)} className="link text-text">Sort them into yeah and nah</Link>}
           </p>
-          {!isHeavy(topic) && <Bingo posts={posts} />}
           <div className="grid gap-x-12 gap-y-14 lg:grid-flow-col lg:auto-cols-fr">
             {reports.map((r) => (
               <Column key={r.source} posts={posts.filter((p) => p.source === r.source)} name={SOURCE_NAMES[r.source]} />
             ))}
           </div>
+          {!isHeavy(topic) && <div className="pt-16"><Bingo posts={posts} /></div>}
         </>
       )}
     </>
@@ -104,25 +105,31 @@ function whatWasDropped({ short, offTopic, copies, samePerson, adult }: Dropped)
   return reasons.length ? `We dropped the rest: ${reasons.map(([n, why]) => `${n} ${why}`).join(", ")}.` : "";
 }
 
+const FIRST = 5; // from each site, so on a phone you can still reach the next one
 const SHOWN = 20;
 
 function Column({ posts, name }: { posts: Post[]; name: string }) {
   if (!posts.length) return null;
+  const item = (post: Post) => (
+    <li key={post.id} className="border-t border-line py-5">
+      <p className="whitespace-pre-line text-[17px] [overflow-wrap:anywhere]">{shorten(post.text, 420)}</p>
+      <p className="mt-2 text-sm text-muted">
+        {new Date(post.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
+        <a href={post.url} target="_blank" rel="noreferrer" className="link ml-4 inline-block py-1 text-text">Read it on {name}</a>
+      </p>
+    </li>
+  );
+  const more = posts.slice(FIRST, SHOWN);
   return (
     <section className="min-w-0">
       <h2 className="display mb-4 text-3xl">{name}</h2>
-      <ul>
-        {posts.slice(0, SHOWN).map((post) => (
-          <li key={post.id} className="border-t border-line py-5">
-            <p className="whitespace-pre-line text-[17px] [overflow-wrap:anywhere]">{shorten(post.text, 420)}</p>
-            <p className="mt-2 text-sm text-muted">
-              {new Date(post.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
-              <a href={post.url} target="_blank" rel="noreferrer" className="link ml-4 inline-block py-1 text-text">Read it on {name}</a>
-            </p>
-          </li>
-        ))}
-      </ul>
-      {posts.length > SHOWN && <p className="border-t border-line pt-4 text-muted">And {posts.length - SHOWN} more.</p>}
+      <ul>{posts.slice(0, FIRST).map(item)}</ul>
+      {more.length > 0 && (
+        <details className="group border-t border-line pt-4">
+          <summary className="pill w-fit list-none group-open:hidden">Show {more.length} more</summary>
+          <ul>{more.map(item)}</ul>
+        </details>
+      )}
     </section>
   );
 }

@@ -1,5 +1,7 @@
-/** A plain form, so it works before any JavaScript has loaded. */
-export function TopicForm({ topic, action = "/map/new", button = "Map the fight" }: { topic?: string; action?: string; button?: string }) {
+import { hasAi } from "@/lib/ai/has-ai";
+
+/** A plain form, so it works before any JavaScript has loaded. It never promises a map that nobody can make. */
+export function TopicForm({ topic, action = hasAi() ? "/map/new" : "/posts", button = hasAi() ? "Show me both sides" : "Show me the posts" }: { topic?: string; action?: string; button?: string }) {
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <label htmlFor="topic" className="sr-only">Topic</label>

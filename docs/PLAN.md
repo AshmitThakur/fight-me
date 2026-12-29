@@ -38,7 +38,7 @@ Kubernetes, Kafka, LangChain, a separate vector database, or a group of AI agent
 
 - **Bluesky may refuse Vercel's servers.** It didn't on 29 December 2026. The code can sign in with an app password if that changes.
 - **Lemmy, Hacker News and Bluesky users aren't typical.** Say it before the interviewer does. The poll is the answer.
-- **A joke on the wrong news story.** The words list and Wikipedia's own section decide, and when in doubt there is no joke. Read the home page before you show it to somebody.
+- **A joke on the wrong news story.** The words list and Wikipedia's own section decide, and when in doubt there is no joke. Read the news page before you show it to somebody.
 - **Memes get old in weeks.** The jokes use formats that last (group chat, tier list, compass, receipts), not this month's catchphrase.
 
 ## Resume lines, for when they are true

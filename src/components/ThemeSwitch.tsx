@@ -14,10 +14,10 @@ export function ThemeSwitch() {
   }
 
   return (
-    <button type="button" onClick={flip} className="pill shrink-0 px-0 text-[15px] max-sm:w-11 max-sm:justify-center sm:px-[1.15rem]">
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 sm:hidden" fill="currentColor"><path d="M12 3 A9 9 0 1 0 12 21 Z" /><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-      <span className="max-sm:sr-only dark:hidden">Lights off</span>
-      <span className="hidden dark:inline max-sm:sr-only">Lights on</span>
+    <button type="button" onClick={flip} className="pill w-11 shrink-0 justify-center border-line px-0">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor"><path d="M12 3 A9 9 0 1 0 12 21 Z" /><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+      <span className="sr-only dark:hidden">Lights off</span>
+      <span className="sr-only hidden dark:inline">Lights on</span>
     </button>
   );
 }
